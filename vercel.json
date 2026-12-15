@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/staffing.html", "destination": "/recruitment-staffing.html", "permanent": true },
+    { "source": "/medical-billing.html", "destination": "/medical-dental-billing.html", "permanent": true },
+    { "source": "/dental-billing.html", "destination": "/medical-dental-billing.html", "permanent": true },
+    { "source": "/cloud.html", "destination": "/software-development.html", "permanent": true }
+  ]
+}

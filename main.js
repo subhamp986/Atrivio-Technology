@@ -185,3 +185,19 @@
   },{threshold:.15});
   photos.forEach(function(p){io.observe(p.parentNode);});
 })();
+/* ===== PHOTO FIX (keep at the very end) ===== */
+(function(){
+  var photos=document.querySelectorAll('.stack .ph.curtain');
+  if(!photos.length||!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      io.unobserve(en.target);
+      var p=en.target.querySelector('.ph.curtain');
+      if(!p)return;
+      p.classList.add('show');
+      setTimeout(function(){p.classList.remove('curtain','show');},1300);
+    });
+  },{threshold:.15});
+  photos.forEach(function(p){io.observe(p.parentNode);});
+})();

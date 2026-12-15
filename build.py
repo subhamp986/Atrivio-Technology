@@ -1,17 +1,50 @@
 """Generates every HTML page of the Atrivio Technologies site.
 Edit CONTACT below, run `python build.py`, and the pages are rebuilt."""
-CONTACT = {"phone": "+1 (307) 201-6777", "tel": "+13072016777", "wa": "13072016777",
+CONTACT = {"phone": "+1 (307) 201-6777", "tel": "+13072016777",
            "email": "info@atriviotechnologies.com",
-           "address": "30 N Gould St, Sheridan, Wyoming 82801, US"}   # <- your real details
+           "address": "30 N Gould St, Sheridan, Wyoming 82801, US",
+           # Paste the Google Apps Script "web app" URL here (see the setup steps). While it is empty,
+           # the contact form falls back to opening the visitor's email app.
+           "sheet_url": "https://script.google.com/macros/s/AKfycbwBCFsbXrOrcbWBO1r3SBHQWCzn9WS3X8KBUjoZdJUEEQp0buxAPEjxsyS0QwEjLcGs/exec"}
 from urllib.parse import quote
-WA_URL = "https://wa.me/" + CONTACT["wa"] + "?text=" + quote("Hello Atrivio Technologies, I would like to know more about your services.")
 MAP_URL = "https://www.google.com/maps/search/?api=1&query=" + quote(CONTACT["address"])
-WA_ICON = '<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>'
+
+# ---------------------------------------------------------------------------
+# CLIENT TESTIMONIALS
+# Add REAL feedback from real clients only, with their permission to use their name.
+# Fill "quote", "name" and (optionally) "role" for each service, e.g.
+#   {"service": "Medical & Dental Billing", "quote": "Our claims are cleaner and paid faster.",
+#    "name": "Jane Smith", "role": "Practice Manager, Example Dental"}
+# An entry is shown on the site only when both "quote" and "name" are filled in.
+# Nothing is shown (and the green band keeps showing your service names) until you add some.
+# Preview how they will look, without adding anything:  open index.html?preview=reviews
+# ---------------------------------------------------------------------------
+import json, html
+TESTIMONIALS = [
+ {"service": "Recruitment & Staffing",   "quote": "", "name": "", "role": ""},
+ {"service": "Medical & Dental Billing", "quote": "", "name": "", "role": ""},
+ {"service": "Software Development",     "quote": "", "name": "", "role": ""},
+ {"service": "Accounting & Bookkeeping", "quote": "", "name": "", "role": ""},
+]
+_live_t = [t for t in TESTIMONIALS if t["quote"].strip() and t["name"].strip()]
+def _initials(n):
+    p = [x for x in n.split() if x]
+    return (p[0][0] + (p[-1][0] if len(p) > 1 else "")).upper()
+def testimonials_section():
+    cards = "".join(
+        f'<figure class="tcard"><span class="tq" aria-hidden="true">&ldquo;</span><blockquote>{html.escape(t["quote"].strip())}</blockquote>'
+        f'<figcaption><span class="av">{html.escape(_initials(t["name"]))}</span><span><b>{html.escape(t["name"].strip())}</b><em>{html.escape(t["role"].strip())}</em></span>'
+        f'<span class="tsvc">{html.escape(t["service"])}</span></figcaption></figure>' for t in _live_t)
+    hid = "" if _live_t else " hidden"
+    return ('<section class="alt" id="testimonials"' + hid + '><div class="wrap"><div class="head c"><span class="eyebrow">Testimonials</span>'
+            '<h2>What our clients say</h2><p>Feedback from the people we work with.</p></div><div class="tgrid">' + cards + '</div></div></section>')
+_reviews_json = ('<script type="application/json" id="reviews-data">' +
+    json.dumps([{"s": t["service"], "q": t["quote"].strip(), "n": t["name"].strip(), "r": t["role"].strip()} for t in _live_t]).replace("</", "<\\/") +
+    '</script>')
 
 def _svg(p): return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'
 ICON = {
  "staffing": _svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.3 4 4.8"/>'),
- "cloud": _svg('<path d="M7 18h10a4 4 0 0 0 .6-7.9A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z"/>'),
  "billing": _svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>'),
  "accounting": _svg('<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>'),
  "target": _svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>'),
@@ -22,9 +55,25 @@ ICON = {
  "bolt": _svg('<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>'),
  "trend": _svg('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
  "check": _svg('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),
+ "users": _svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.3 4 4.8"/>'),
+ "handshake": _svg('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+ "search": _svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
+ "calendar": _svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+ "phone": _svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
+ "refresh": _svg('<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>'),
+ "clipboard": _svg('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),
+ "dollar": _svg('<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.7-1.5-1.6 0-2.8.8-2.8 2s1.2 1.7 3 2 3 .8 3 2-1.2 2-2.8 2c-1.3 0-2.4-.6-2.9-1.6M12 6.5v1.5M12 16v1.5"/>'),
+ "mail": _svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+ "layers": _svg('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
+ "backup": _svg('<path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 19h16"/>'),
+ "calc": _svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>'),
+ "briefcase": _svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>'),
+ "dental": _svg('<path d="M7 4C4.5 4 3 6 3 8.5c0 2 .8 3.4 1.5 5C5.5 16 5.8 21 8 21c1.8 0 1.7-4 4-4s2.2 4 4 4c2.2 0 2.5-5 3.5-7.5.7-1.6 1.5-3 1.5-5C21 6 19.5 4 17 4c-2 0-3 1-5 1S9 4 7 4z"/>'),
+ "code": _svg('<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>'),
  "tick": '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="var(--amber)"/><path d="M5.5 10.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 }
-LOGO = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><svg class="mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="var(--teal)"/><path d="M11 29 20 10l9 19" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 23.5h10" stroke="var(--amber)" stroke-width="3.4" stroke-linecap="round"/></svg><span class="lt">Atrivio<small>Technologies</small></span></a>'
+LOGO = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><img src="assets/img/logo-horizontal.svg" alt="Atrivio Technologies" width="214" height="50"></a>'
+LOGO_W = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><img src="assets/img/logo-horizontal-white.svg" alt="Atrivio Technologies" width="214" height="50"></a>'
 def ph(cls, file, alt, w=None, h=None, eager=False):
     """Photo slot: shows assets/img/<file>. If the file is missing a soft placeholder is shown."""
     size = f' width="{w}" height="{h}"' if w and h else ''
@@ -33,22 +82,30 @@ def ph(cls, file, alt, w=None, h=None, eager=False):
 
 NAV = [("index.html","Home"),("about.html","About"),("services.html","Services"),("portfolio.html","Portfolio"),("faq.html","FAQ"),("contact.html","Contact")]
 SERVICES = [
- ("staffing.html",ICON["staffing"],"Staffing Solutions","Skilled professionals for short-term cover, long-term roles and full teams."),
- ("cloud.html",ICON["cloud"],"Cloud Solutions","Move to the cloud, keep it secure and keep the monthly bill under control."),
- ("medical-billing.html",ICON["billing"],"Medical Billing","Clean claims, faster payments and fewer denials for healthcare practices."),
+ ("recruitment-staffing.html",ICON["staffing"],"Recruitment & Staffing","Recruiters and flexible staffing for permanent, contract and temporary roles."),
+ ("medical-dental-billing.html",ICON["billing"],"Medical & Dental Billing","Coverage checked first, clean claims and steady follow-up for medical and dental practices."),
+ ("software-development.html",ICON["code"],"Software Development","Custom web, mobile and business software built around the way you work."),
  ("accounting.html",ICON["accounting"],"Accounting & Bookkeeping","Accurate books, on-time filings and clear monthly reports."),
 ]
 
 def page(fname, title, desc, body, hero=None):
-    nav = "".join(f'<li><a href="{h}"{" class=on" if h==fname else ""}>{t}</a></li>' for h,t in NAV[:-1])
-    nav += '<li><a class="btn" href="contact.html">Get in touch</a></li>'
+    svcfiles = [h for h,_,_,_ in SERVICES]
+    def _l(h,t):
+        on = " class=on" if (h==fname or (h=="services.html" and fname in svcfiles)) else ""
+        return f'<a href="{h}"{on}>{t}</a>'
+    subs = "".join(f'<li><a href="{h}"{" class=on" if h==fname else ""}>{t}</a></li>' for h,_,t,_ in SERVICES)
+    nav = (f'<li>{_l("index.html","Home")}</li><li>{_l("about.html","About")}</li>'
+           f'<li class="has-sub">{_l("services.html","Services")}<ul class="sub">{subs}</ul></li>'
+           f'<li>{_l("portfolio.html","Portfolio")}</li><li>{_l("faq.html","FAQ")}</li>'
+           '<li><a class="btn" href="contact.html">Get in touch</a></li>')
+
     svc = "".join(f'<li><a href="{h}">{t}</a></li>' for h,_,t,_ in SERVICES)
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Atrivio Technologies</title><meta name="description" content="{desc}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css"><script>document.documentElement.classList.add('js')</script></head><body>
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg"><link rel="stylesheet" href="assets/style.css"><script>document.documentElement.classList.add('js')</script></head><body>
 <div class="progress" aria-hidden="true"></div>
 <header class="site"><div class="wrap">{LOGO}
 <button class="burger" aria-label="Open menu" aria-expanded="false">&#9776;</button>
@@ -56,16 +113,16 @@ def page(fname, title, desc, body, hero=None):
 {hero or ""}
 {body}
 <footer><div class="wrap"><div class="cols">
-<div>{LOGO}<p>Staffing, cloud, medical billing and accounting support for growing businesses.</p></div>
+<div>{LOGO_W}<p>Recruitment, medical and dental billing, software development and accounting support for growing businesses.</p></div>
 <div><h4>Company</h4><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul></div>
 <div><h4>Services</h4><ul>{svc}</ul></div>
-<div><h4>Reach us</h4><ul><li><a href="tel:{CONTACT["tel"]}">{CONTACT["phone"]}</a></li><li><a href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></li><li><a href="{MAP_URL}" target="_blank" rel="noopener">{CONTACT["address"]}</a></li><li><a href="{WA_URL}" target="_blank" rel="noopener">Chat on WhatsApp</a></li></ul></div>
+<div><h4>Reach us</h4><ul><li><a href="tel:{CONTACT["tel"]}">{CONTACT["phone"]}</a></li><li><a href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></li><li><a href="{MAP_URL}" target="_blank" rel="noopener">{CONTACT["address"]}</a></li></ul></div>
 </div><div class="copy">&copy; 2026 Atrivio Technologies. All rights reserved.</div></div></footer>
-<a class="wa" href="{WA_URL}" target="_blank" rel="noopener" aria-label="Chat with Atrivio on WhatsApp"><span class="wa-tip">Chat with us</span>{WA_ICON}</a>
 <script src="assets/main.js"></script></body></html>'''
 
-def inner(fname, title, lead):
-    return f'<div class="page-hero"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / {title}</div><h1>{title}</h1><p>{lead}</p></div></div>'
+def inner(fname, title, lead, parent=None):
+    mid = f' / <a href="{parent[0]}">{parent[1]}</a>' if parent else ''
+    return f'<div class="page-hero"><div class="wrap"><div class="crumbs"><a href="index.html">Home</a>{mid} / {title}</div><h1>{title}</h1><p>{lead}</p></div></div>'
 
 def cta(text="Tell us what you need and we will reply within one working day."):
     return f'<div class="cta"><div class="wrap"><h2>Ready to talk?</h2><p>{text}</p><a class="btn" href="contact.html">Contact Atrivio</a></div></div>'
@@ -78,36 +135,37 @@ pages = {}
 # HOME
 hero = f'''<div class="hero2"><div class="wrap">
 <div class="hcopy"><h1>Reliable people, systems and numbers behind every business</h1>
-<p>Atrivio Technologies takes care of hiring, cloud tools, medical billing and bookkeeping, so you can spend your time on growth.</p>
-<ul class="chips"><li>{ICON["tick"]}Staffing</li><li>{ICON["tick"]}Cloud</li><li>{ICON["tick"]}Medical billing</li><li>{ICON["tick"]}Accounting</li></ul>
+<p>Atrivio Technologies takes care of recruitment, medical and dental billing, software development and bookkeeping, so you can spend your time on growth.</p>
+<ul class="chips"><li>{ICON["tick"]}Recruitment &amp; staffing</li><li>{ICON["tick"]}Medical &amp; dental billing</li><li>{ICON["tick"]}Software development</li><li>{ICON["tick"]}Accounting</li></ul>
 <div class="acts"><a class="btn accent" href="contact.html">Get started today</a><a class="btn ghost" href="services.html">Explore services</a></div></div>
 <div class="hvis">{ph("hero-img","hero.jpg","Smiling Atrivio team standing together in a bright office corridor",1200,960,True)}<div class="floatcard"><b>One contact</b><span>for every service you use</span></div></div>
 </div></div>'''
-pages["index.html"] = ("Home","Atrivio Technologies offers staffing, cloud, medical billing and accounting solutions for modern enterprises.", f'''
+pages["index.html"] = ("Home","Atrivio Technologies offers recruitment and staffing, medical and dental billing, software development and accounting solutions for modern enterprises.", f'''
 <section><div class="wrap split rev"><div class="collage">{ph("c1","about-1.jpg","Two colleagues discussing work on a laptop",700,800)}{ph("c2","about-2.jpg","Professional reviewing a report at his desk",700,400)}{ph("c3","about-3.jpg","Team meeting around a table in a modern office",700,400)}</div>
 <div><h2>A partner that keeps the work moving</h2>
 <p>We are a business solutions company for organisations that want dependable support without building every department themselves.</p>
-<div class="point"><div class="ico">{ICON["staffing"]}</div><div><h3>Four services, one team</h3><p>Hiring, cloud, billing and accounting handled by people who already know your business.</p></div></div>
+<div class="point"><div class="ico">{ICON["staffing"]}</div><div><h3>Four services, one team</h3><p>Recruitment, billing, software and accounting handled by people who already know your business.</p></div></div>
 <div class="point"><div class="ico">{ICON["accounting"]}</div><div><h3>Clear prices, clear reports</h3><p>You always know what you are paying for and what has been done.</p></div></div>
 <a class="btn" href="about.html">More about us</a></div></div></section>
 
-<section class="alt"><div class="wrap"><div class="rowhead"><div class="head"><h2>Four divisions. One goal: your growth.</h2></div><a class="btn" href="services.html">View all services</a></div>
+<section class="alt"><div class="wrap"><div class="rowhead"><div class="head"><h2>Four services. One goal: your growth.</h2></div><a class="btn" href="services.html">View all services</a></div>
 <div class="grid g4">{"".join(f'<a class="card top" href="{h}"><div class="ico">{i}</div><h3>{t}</h3><p>{d}</p><span class="more">Read more</span></a>' for h,i,t,d in SERVICES)}</div></div></section>
 
 <section><div class="wrap split"><div class="stack">{ph("wide","whatwedo.jpg","Consultant explaining a plan on a whiteboard to the team",1200,900)}</div>
 <div><h2>What we do for you</h2>
 <p>We take over the day-to-day tasks that slow a business down, then report back in plain language.</p>
-<ul class="ticks"><li>Find and place skilled people for your open roles</li><li>Keep your cloud systems safe, fast and affordable</li><li>Submit claims and chase payments for healthcare practices</li><li>Keep your books accurate and your filings on time</li></ul>
+<ul class="ticks"><li>Find and place skilled people for your open roles</li><li>Submit claims and chase payments for medical and dental practices</li><li>Design and build software that fits the way you work</li><li>Keep your books accurate and your filings on time</li></ul>
 <a class="btn" href="contact.html">Talk to our team</a></div></div></section>
 
 <section class="dark"><div class="wrap split"><div><h2>Industries we support</h2>
 <p>Each client gets support shaped around the way their industry really works.</p>
-<ul class="ticks light two"><li>Healthcare and medical practices</li><li>Staffing and recruitment firms</li><li>Accounting and finance providers</li><li>Startups and growing companies</li><li>Retail and service businesses</li><li>Small, medium and large enterprises</li></ul></div>
+<ul class="ticks light two"><li>Medical and dental practices</li><li>Staffing and recruitment firms</li><li>Accounting and finance providers</li><li>Startups and growing companies</li><li>Retail and service businesses</li><li>Small, medium and large enterprises</li></ul></div>
 <div class="stack">{ph("tall","industries.jpg","Colleagues collaborating around a laptop",1000,1100)}</div></div></section>
 
 <section><div class="wrap"><div class="head c"><h2>What you can count on</h2></div>
 <div class="stats"><div><b>1 day</b><span>Typical first reply</span></div><div><b>100%</b><span>Confidential handling of your data</span></div><div><b>4</b><span>Services under one roof</span></div><div><b>Flexible</b><span>Short and long-term terms</span></div></div></div></section>
 <!-- Testimonials: when you have real client quotes, add a section here. -->
+{_reviews_json}
 {cta()}''', hero)
 
 # ABOUT
@@ -156,63 +214,300 @@ pages["about.html"] = ("About Us","Learn who Atrivio is, our story, our vision a
 <section class="alt"><div class="wrap"><div class="stats"><div><b>1 day</b><span>Typical first reply</span></div><div><b>100%</b><span>Confidential handling of your data</span></div><div><b>Flexible</b><span>Contract models</span></div><div><b>Dedicated</b><span>Account contact</span></div></div></div></section>
 {cta()}''',"inner")
 
-# SERVICES
-pages["services.html"] = ("Our Services","Staffing, cloud, medical billing and accounting services from Atrivio Technologies.", f'''
-<section><div class="wrap">{cards()}</div></section>{cta()}''',"inner")
+# SERVICES (detailed pages)
+def _chips(title, intro, chips):
+    c = "".join(f'<span>{x}</span>' for x in chips)
+    return f'<div class="xblock"><h3>{title}</h3><p>{intro}</p><div class="pills">{c}</div></div>'
 
-def svc(file, title, lead, intro, bullets, who, faq_note):
-    b = "".join(f"<li>{x}</li>" for x in bullets)
-    return (title, lead, f'''
-<section><div class="wrap split"><div><h2>{title} that fit your business</h2><p>{intro}</p><ul class="ticks">{b}</ul><a class="btn" href="contact.html">Ask about {title.lower()}</a></div>
-<div class="block"><h3>Who it is for</h3><p>{who}</p><h3 style="margin-top:22px">Good to know</h3><p>{faq_note}</p></div></div></section>
-<section class="alt"><div class="wrap"><div class="head c"><h2>Our other services</h2></div>
-<div class="grid g3">{"".join(f'<a class="card" href="{h}"><div class="ico">{i}</div><h3>{t}</h3><p>{d}</p></a>' for h,i,t,d in SERVICES if h!=file)}</div></div></section>{cta()}''',"inner")
+DETAIL = {}
 
-pages["staffing.html"] = svc("staffing.html","Staffing Solutions","Skilled professionals when and where you need them.",
- "Hiring takes time you may not have. We find, screen and place qualified people so your projects and daily operations keep moving.",
- ["Temporary, contract and long-term placements","Individual specialists or complete teams","Candidate screening and skills checks","Replacement support if a placement does not work out"],
- "Companies scaling up, covering leave or seasonal demand, and teams that need a specialist for a single project.","You choose the engagement length and can extend or end it with simple notice.")
-pages["cloud.html"] = svc("cloud.html","Cloud Solutions","Reliable, secure cloud infrastructure without the guesswork.",
- "We help you move to the cloud, run it safely and keep costs predictable, so your team has the tools it needs anywhere it works.",
- ["Cloud migration planning and execution","Secure storage, backup and recovery","Remote-work and collaboration setup","Monitoring and cost review"],
- "Businesses leaving on-site servers, teams going remote, and companies whose cloud bill keeps climbing.","We start with a short review of what you run today, then recommend only what you need.")
-pages["medical-billing.html"] = svc("medical-billing.html","Medical Billing","Cleaner claims and faster payments for healthcare providers.",
- "Billing errors delay payment. Our team handles the full cycle so your clinicians can focus on patients.",
- ["Charge entry and claim submission","Payment posting and reconciliation","Denial follow-up and appeals","Accounts receivable tracking and monthly reports"],
- "Clinics, private practices and specialists who want better collections without growing their front-office team.","Patient information is treated as strictly confidential and access is limited to assigned staff.")
-pages["accounting.html"] = svc("accounting.html","Accounting & Bookkeeping","Clear books and confident decisions.",
- "Good records are the base of every sound business decision. We keep yours accurate, current and easy to understand.",
- ["Day-to-day bookkeeping and reconciliations","Accounts payable and receivable","Monthly financial statements","Payroll and filing support"],
- "Small and mid-size businesses, startups and practices that need dependable books without a full-time hire.","You get a regular report in plain language, not just a pile of spreadsheets.")
+DETAIL["recruitment-staffing.html"] = dict(
+ title="Recruitment & Staffing",
+ lead="Recruiters who take the time to understand the role, and flexible staffing for when you need people quickly.",
+ h2="Recruitment and staffing that give your team its time back",
+ p=["Finding the right person takes more than posting a job. Someone has to define the role, search, screen, arrange interviews and keep every candidate informed. In most growing businesses that work lands on people who already have a full day job.",
+    "Atrivio takes that work on. Our recruiters learn what the role really needs, find and screen suitable candidates and hand you a focused shortlist. When you need cover fast, our staffing support provides temporary and contract professionals, so work keeps moving."],
+ hl=["Roles defined with you before any search begins","Candidates screened for skills and fit, not just keywords","Permanent, contract and temporary options","One coordinator from the first call to the first day"],
+ glance=[("Best for","Growing companies, busy managers and teams covering a gap"),("Engagement","Permanent recruitment, or temporary and contract staffing"),("Reporting","Regular updates on your candidate pipeline"),("Your contact","One dedicated coordinator")],
+ what_h="Everything involved in getting the right person in the seat",
+ what=[("compass","Role and requirement discovery","We work with you to pin down duties, skills, working hours and the kind of person who will fit your team."),
+  ("search","Candidate sourcing","We search through professional networks, job platforms and referrals for people who suit the role."),
+  ("check","Screening and skills checks","Each candidate is reviewed against the role before you spend time on them."),
+  ("clipboard","Shortlisting","You receive a small group of well-matched candidates with notes on each one."),
+  ("calendar","Interview coordination","We schedule interviews, send reminders and gather your feedback."),
+  ("handshake","Offer support","We help with offer details and keep both sides informed while terms are agreed."),
+  ("briefcase","Temporary and contract staffing","Short-term professionals for leave, busy seasons or one-off projects."),
+  ("users","Permanent recruitment","Longer searches for roles you want to fill for the long term."),
+  ("refresh","Onboarding and replacement support","We check in around the start date and, if a placement is not working out, talk through next steps.")],
+ how=[("Open roles stay open for weeks","Without a clear search plan, hiring drifts and the work piles up on everyone else.","A defined search with steady updates","You know who we have approached, who is in the pipeline and what happens next."),
+  ("Interviews take over the calendar","Managers lose hours to unsuitable candidates and scheduling back-and-forth.","We screen first and schedule for you","You meet only the people worth meeting, at times that suit you."),
+  ("A sudden resignation leaves a gap","Work stops while a permanent replacement is found.","Contract cover while you search","A temporary professional keeps things moving until the right permanent fit arrives."),
+  ("The role itself is unclear","It is hard to hire well when the duties and requirements are vague.","A written role profile","We turn your needs into a clear profile that candidates and your team can both understand.")],
+ extras=[("Roles we can help you fill","Examples of the kinds of roles businesses ask about. Do not see yours? Ask us.",
+   ["Administrative and office support","Customer support","Finance and accounting","Bookkeeping and payroll","Medical and dental billing","Front desk and patient coordination","Software developers","QA and testing","Operations and project coordination","Human resources support","Data entry and records"])],
+ steps=[("Brief","We agree the role, skills, timeline and budget with you."),("Search","We source candidates through the channels that suit the role."),("Screen","Candidates are reviewed for skills, experience and fit."),("Shortlist","You interview a focused group, with scheduling handled."),("Place and follow up","We support the offer and check in after the start date.")],
+ pref_h="How we prefer to work",
+ prefs=[("clipboard","A proper brief first","We would rather spend an hour understanding the role than send you a pile of unsuitable profiles."),
+  ("target","Fewer, better candidates","A short, well-matched shortlist respects your time more than a long list."),
+  ("calendar","Honest timelines","If a role is hard to fill, we say so early and explain why."),
+  ("report","Written terms","Scope, fees and conditions are agreed in writing before work begins."),
+  ("staffing","Respect for candidates","People are kept informed and treated courteously, which reflects on your business too."),
+  ("refresh","Staying in touch","We check in after the start date, not just up to it.")],
+ receive=["A written role profile","A shortlist with notes on each candidate","Interview scheduling handled for you","Regular pipeline updates","A check-in after the start date"],
+ faq=[("What is the difference between recruitment and staffing?","Recruitment is finding people for roles you want to fill long term. Staffing supplies temporary or contract professionals for a set period. Many clients use both."),
+  ("How long does it take to fill a role?","It depends on the role and the market. After we have your brief, we give you an honest estimate rather than a promise we cannot keep."),
+  ("Can you supply temporary or contract staff?","Yes. We support temporary, contract and permanent placements, and you can choose the arrangement that fits the work."),
+  ("What if the person we hire is not the right fit?","Tell us early. We discuss what went wrong and agree the next step, including replacement options. The terms are set out in writing before we start."),
+  ("Can you fill several roles at once?","Yes. We can run searches in parallel and keep one coordinator across all of them."),
+  ("What do you need from us to begin?","A short conversation about the role, the team and your timeline. We take it from there.")],
+ cta="Tell us about the role and we will suggest a practical way to fill it.")
+
+DETAIL["medical-dental-billing.html"] = dict(
+ title="Medical & Dental Billing",
+ lead="One billing partner for medical and dental practices: coverage checked first, clean claims and steady follow-up.",
+ h2="Billing support that lets your team focus on patients",
+ p=["Whether you run a medical clinic or a dental office, revenue depends on the same chain: confirm coverage, record the visit correctly, send a clean claim, post the payment and follow up on whatever is left. The details differ by practice type, which is why we run medical and dental billing as separate workflows under one team.",
+    "Atrivio supports the whole chain, or any part of it. We work in the system you already use, keep claims moving and report in plain language, so you always know where your revenue stands."],
+ hl=["Coverage and benefits checked before the visit wherever possible","Claims reviewed for errors before they go out","Steady follow-up on unpaid and denied claims","Clear reports on what is billed, paid and outstanding"],
+ glance=[("Best for","Medical clinics, dental offices and multi-location practices"),("Engagement","Full revenue cycle, or selected tasks only"),("Reporting","Monthly billing and A/R summary, more often if you wish"),("Your contact","Dedicated billing coordinator")],
+ what_h="Choose your practice type to see how we help",
+ tabs=[
+  ("Medical billing",
+   [("clipboard","Registration and eligibility","Patient details and insurance coverage checked up front to prevent avoidable rejections."),
+    ("search","Charge entry and coding review","Services recorded accurately and checked against the documentation you provide."),
+    ("check","Claim scrubbing and submission","Claims reviewed for common errors, then submitted promptly to the right payer."),
+    ("dollar","Payment posting and reconciliation","Payments and adjustments posted accurately and matched to deposits."),
+    ("refresh","Denial management and appeals","Each denial is reviewed, corrected and resubmitted or appealed where appropriate."),
+    ("calendar","Accounts receivable follow-up","Unpaid claims worked by age, so older balances do not get forgotten."),
+    ("mail","Patient statements and balance queries","Clear statements and courteous follow-up on patient balances."),
+    ("shield","Credentialing and enrolment support","Help with payer enrolment paperwork and keeping provider records current."),
+    ("report","Practice analytics","Billing, collections and denial reports that show what is working and what is not.")],
+   [("Practice types we can support","Billing rules differ between specialties. Tell us yours and we will explain how we would approach it.",
+     ["Family medicine","Internal medicine","Pediatrics","Urgent care","Mental health","Physical therapy","Chiropractic","Podiatry","Dermatology","Cardiology","Orthopedics","OB/GYN","Ophthalmology","Laboratory billing","Home health"]),
+    ("Billing and EHR systems practices commonly use","Examples only. Tell us which system you use and we will confirm how we would work in it.",
+     ["eClinicalWorks","Tebra (Kareo)","AdvancedMD","athenahealth","NextGen","DrChrono"])]),
+  ("Dental billing",
+   [("search","Eligibility and benefits verification","We confirm coverage, limits and patient portions before the appointment, so surprises are caught early."),
+    ("clipboard","Claim preparation and submission","Claims are coded with care and sent with the attachments the payer is likely to want."),
+    ("calendar","Prior authorisation support","We prepare and track pre-authorisation requests so treatment is not delayed."),
+    ("dollar","Payment posting","Payments from ERAs, EOBs and EFTs are posted accurately and matched to deposits."),
+    ("refresh","Denial management and appeals","Denied and underpaid claims are reviewed, corrected and appealed where it makes sense."),
+    ("phone","Insurance A/R follow-up","We chase unpaid claims so your team does not spend hours on hold with payers."),
+    ("mail","Patient statements and balances","Clear statements and polite follow-up on what patients owe after insurance."),
+    ("users","Patient calls and appointment confirmation","Friendly reminder calls that help fill the schedule and reduce no-shows."),
+    ("report","Fee schedule and payer upkeep","We keep payer fee schedules current so billing and expectations stay accurate.")],
+   [("Procedure categories we support","Dental procedures are grouped under the American Dental Association’s code set. We prepare claims across these categories:",
+     ["Diagnostic","Preventive","Restorative","Endodontics","Periodontics","Prosthodontics, removable","Maxillofacial prosthetics","Implant services","Prosthodontics, fixed","Oral and maxillofacial surgery","Orthodontics","Adjunctive general services"]),
+    ("Practice management software","Tell us what your office uses. These are examples of systems dental practices commonly run.",
+     ["Dentrix","Eaglesoft","Open Dental","Curve Dental","Denticon","CareStack","Tab32"])])],
+ how=[("Claims are rejected for small errors","Typing mistakes and missing details send claims back and slow payment.","Review before submission","Errors are caught early, and rejection reasons are tracked to find patterns."),
+  ("Claims denied for inactive or limited coverage","Plans have frequency limits, waiting periods and annual maximums that are easy to miss.","Verification before the visit","We check benefits ahead of time and flag limits, so you and the patient know what to expect."),
+  ("Denials sit unworked","With a busy front office, denied claims are easy to push aside until the deadline passes.","Every denial gets a decision","Each one is corrected, resubmitted or appealed, with the outcome recorded."),
+  ("The front desk is buried in insurance calls","Hours go on hold with payers instead of with patients.","We take insurance follow-up off your team","Your staff keep their attention on the people in front of them."),
+  ("Treatment waits for approval","Missing paperwork delays pre-authorisation and pushes appointments back.","Requests prepared and tracked","We gather what is needed, submit it and follow up until there is an answer."),
+  ("You cannot see the numbers","Raw spreadsheets do not tell you what to fix.","Plain-language reporting","Short monthly summaries explain billed, paid, denied and outstanding amounts.")],
+ steps=[("Onboard","We learn your workflow, payers and systems, and agree how we will work together."),("Verify","Eligibility and patient details are checked ahead of visits."),("Code and submit","Charges are reviewed and clean claims are sent to payers."),("Post and reconcile","Payments are posted and matched to your deposits."),("Follow up","Unpaid and denied claims are worked until resolved."),("Report","You receive a clear summary and we agree what to improve.")],
+ pref_h="How we prefer to work",
+ prefs=[("layers","Inside your system","We prefer to work in the billing software you already use, so there is no disruption to your records."),
+  ("search","Verify before treatment","Finding out about a coverage limit before the visit is far better than after a denial."),
+  ("clipboard","Written workflows","We document how your claims are handled, so the process stays consistent."),
+  ("calendar","Frequent early check-ins","In the first weeks we speak often, then settle into a regular schedule."),
+  ("report","Plain numbers","Reports focus on a few measures that help you make decisions."),
+  ("lock","Need-to-know access","Patient information is handled in confidence and only by the people working on your account.")],
+ receive=["A monthly billing summary","An accounts receivable aging report","Denial reasons and trends","Payment posting reconciliation","A clear list of anything we need from you"],
+ faq=[("Do you handle both medical and dental billing?","Yes. We run them as separate workflows because the rules differ, but you have one team and one point of contact."),
+  ("How is dental billing different from medical billing?","Dental plans have their own benefit structures, such as frequency limits and annual maximums, they use a different code set, and many procedures need pre-authorisation or supporting images and notes."),
+  ("Which billing systems can you work in?","Tell us what you use, whether a medical billing system or a dental practice management system. We will confirm whether we can work in it before you commit."),
+  ("How do you protect patient information?","Access is limited to the people working on your account and information is handled in confidence. We are happy to discuss the specific safeguards and agreements you require, including a business associate agreement."),
+  ("Can you help with credentialing and prior authorisations?","Yes. We can support payer enrolment paperwork and prepare and track pre-authorisation requests."),
+  ("How is pricing worked out?","It depends on your size and the scope of work. We agree the fees in writing before we start, so there are no surprises."),
+  ("What do you need from us to start?","Secure access to your billing or practice management system, your payer list and fee schedules, and a current accounts receivable report. We guide you through the rest."),
+  ("How quickly can we get started?","After an initial conversation and access to your system, onboarding can usually begin quickly. We give you a clear plan once we understand your setup.")],
+ cta="Tell us about your practice and we will outline how we would support your billing.")
+
+DETAIL["software-development.html"] = dict(
+ title="Software Development",
+ lead="Custom software, web and mobile applications built around the way your business actually works.",
+ h2="Software that fits your business, not the other way round",
+ p=["Off-the-shelf tools rarely match the way a business really operates. Teams end up working around them with spreadsheets, copy-and-paste and manual checks that cost time and invite mistakes.",
+    "Atrivio designs and builds software to fit your process: web applications, mobile apps, internal tools and integrations. We start small, show working progress often and stay with you after launch."],
+ hl=["A clear scope and written plan before we build","Working software shown to you early and often","Everything tested before it reaches your users","Support and improvements after launch"],
+ glance=[("Best for","Businesses replacing spreadsheets and manual work, and startups building a first product"),("Engagement","Fixed-scope projects or an ongoing development team"),("Reporting","Regular demos and progress updates"),("Your contact","One project lead")],
+ what_h="From the first idea to software your team relies on",
+ what=[("code","Custom software development","Applications designed around your own workflow, not a generic template."),
+  ("layers","Web applications","Fast, responsive web apps and portals for your customers or your staff."),
+  ("phone","Mobile apps","iOS and Android apps, or a single app that works on both."),
+  ("refresh","API development and integration","We connect your systems so data flows without re-typing."),
+  ("clipboard","Internal tools and automation","Dashboards, workflows and tools that remove repetitive manual work."),
+  ("trend","Legacy system modernisation","Ageing software upgraded step by step, without stopping the business."),
+  ("compass","UI and UX design","Interfaces people can use without training, tested with real users."),
+  ("check","Testing and quality assurance","Manual and automated testing before every release."),
+  ("shield","Maintenance and support","Fixes, updates and improvements after launch, so the software keeps earning its place.")],
+ how=[("Work runs on spreadsheets and copy-and-paste","Manual steps are slow, and every re-typed number is a chance for a mistake.","Software built around your process","We map how the work really happens, then build something that fits it."),
+  ("Your systems do not talk to each other","Staff move the same data between tools by hand.","Integrations that move data automatically","Systems share information, and anything unusual is flagged for a person to review."),
+  ("Old software is slow and risky to change","Nobody wants to touch it, so problems pile up.","Step-by-step modernisation","We improve it in small, safe steps, so the business keeps running throughout."),
+  ("Projects drift in cost and time","Large builds delivered all at once often miss the mark.","Small releases and regular demos","You see working software early and can steer the project before money is wasted.")],
+ extras=[("What we build","A few examples of the kinds of software our clients ask about.",
+   ["Customer portals","Booking and scheduling tools","Billing and invoicing tools","Dashboards and reporting","Admin and back-office systems","Mobile apps","Websites and web apps","Data import and export tools"]),
+  ("Technologies we work with","We choose tools to suit the project and your team. Examples of what we commonly work with:",
+   ["Python","JavaScript","TypeScript","React","Next.js","Node.js","Java",".NET","PostgreSQL","MySQL","MongoDB","REST APIs","Docker","Git and CI/CD"])],
+ steps=[("Discover","We learn your goals, users and current process, and agree what success looks like."),("Design","We sketch the screens and flows, and test them with you before building."),("Build","We develop in short cycles and show you working software regularly."),("Test","We test thoroughly, fix what we find and confirm it works as agreed."),("Launch","We release carefully, train your team and watch closely at the start."),("Support","We fix, maintain and improve the software as your needs change.")],
+ pref_h="How we prefer to work",
+ prefs=[("target","A small first release","Starting with the most valuable part gets real feedback early and keeps risk low."),
+  ("clipboard","Plain-language specs","Requirements are written so everyone, technical or not, can understand them."),
+  ("calendar","Regular demos","You see progress every few weeks, not only at the end."),
+  ("check","Tests before launch","We prefer to find problems before your users do."),
+  ("report","Clear documentation","Code and decisions are documented so you are never dependent on one person."),
+  ("handshake","Your input throughout","Nobody knows your business better than you, so we keep you involved.")],
+ receive=["A written scope and plan","Regular working demos","Tested, documented code","Release notes for each update","A handover guide for your team"],
+ faq=[("How much will a project cost?","It depends on the scope. After a short discovery conversation we give you an estimate or a fixed price for a defined first stage, so you know what to expect."),
+  ("How long does a project take?","Small tools can take a few weeks and larger systems a few months. We give you a timeline once we understand the scope, and we build in stages so you see results sooner."),
+  ("Who owns the code?","This is agreed in writing before work begins. Most clients expect to own what they pay for, and we are happy to discuss it at the start."),
+  ("Can you work with our existing software?","Yes. We can build on, connect to or gradually replace existing systems, depending on what makes sense for you."),
+  ("Do you support the software after launch?","Yes. We offer maintenance and ongoing improvements, so the software keeps up with your business."),
+  ("Can you build tools for medical or dental practices?","Yes, for example scheduling tools or dashboards. When a project involves patient information, we discuss security and compliance requirements before we start.")],
+ cta="Tell us what you want to build or fix and we will suggest a practical first step.")
+
+DETAIL["accounting.html"] = dict(
+ title="Accounting & Bookkeeping",
+ lead="Accurate books, on-time filings and monthly reports you can actually understand.",
+ h2="Bookkeeping that keeps pace with your business",
+ p=["Good decisions need good numbers. When receipts pile up, accounts go unreconciled and reports arrive late, owners end up guessing about profit, cash and tax.",
+    "We keep your records current and organised, reconcile your accounts every month and explain the results in plain language, whether you want a regular monthly service or help with specific tasks."],
+ hl=["Monthly reconciliations so books match the bank","Bills and invoices tracked on time","Financial statements with a short written summary","Support for payroll and filing deadlines"],
+ glance=[("Best for","Small and mid-size businesses, startups and professional practices"),("Engagement","Monthly service, catch-up projects or specific tasks"),("Reporting","Monthly statements with commentary"),("Your contact","One dedicated coordinator")],
+ what_h="Everything that keeps your records in order",
+ what=[("calc","Day-to-day bookkeeping","Transactions recorded and categorised accurately, week by week."),
+  ("check","Bank and card reconciliation","Every account reconciled each month, so your books match reality."),
+  ("mail","Accounts payable","Bills entered, scheduled and paid on time, with a clear record of what is owed."),
+  ("dollar","Accounts receivable and invoicing","Invoices sent promptly and overdue amounts followed up politely."),
+  ("staffing","Payroll support","Help with payroll processing tasks and records, within the scope we agree."),
+  ("report","Monthly financial statements","Profit and loss and balance sheet, with a short summary of what changed."),
+  ("refresh","Catch-up and clean-up projects","We bring neglected books up to date and put a routine in place."),
+  ("clipboard","Year-end preparation","Records organised so your tax professional can work quickly."),
+  ("trend","Management reporting","Simple cash-flow and trend views to help with planning.")],
+ how=[("The books are months behind","The longer records wait, the harder they are to reconstruct.","A catch-up project, then a monthly routine","We get you current and then keep you there."),
+  ("Reports are hard to read","Raw statements do not tell you what they mean for your business.","Statements with a plain-language summary","You see what changed, why it matters and what to watch."),
+  ("Bills and invoices slip through","Late payments cost money and late invoices delay cash.","Payable and receivable schedules","Everything has a due date and an owner."),
+  ("Tax time is stressful","Gathering a year of records in a hurry leads to mistakes.","Records organised throughout the year","Your tax professional receives clean, complete information.")],
+ extras=[("Accounting tools we can work in","Examples of systems businesses commonly use. We can work in yours.",
+   ["QuickBooks Online","QuickBooks Desktop","Xero","Zoho Books","FreshBooks","Wave","Excel and Google Sheets","Gusto","ADP","Bill.com"])],
+ steps=[("Review","We look at your current books, tools and what you need."),("Set up","We agree the chart of accounts, document sharing and schedule."),("Maintain","We record, categorise and reconcile on a regular rhythm."),("Report","You receive monthly statements with a short summary."),("Plan ahead","We flag deadlines and help you prepare for year end.")],
+ pref_h="How we prefer to work",
+ prefs=[("calendar","Monthly closes","Closing the books every month keeps small problems small."),
+  ("layers","Your tools","We work in the accounting software you already use whenever we can."),
+  ("mail","Questions early","If something looks odd, we ask straight away instead of guessing."),
+  ("clipboard","Organised documents","A shared folder for receipts and statements saves time for everyone."),
+  ("report","Plain language","We explain the numbers without jargon."),
+  ("lock","Confidentiality","Your financial information is handled in confidence and shared only with the people who need it.")],
+ receive=["A monthly profit and loss statement","A balance sheet","A reconciliation summary","Aged receivables and payables","Short commentary on what changed"],
+ faq=[("Do you prepare and file tax returns?","Our focus is keeping your records accurate and organised so your tax professional can work quickly. If you need help beyond that, tell us and we will discuss what is possible."),
+  ("Can you fix books that are months behind?","Yes. We run a catch-up project to bring records up to date, then move to a monthly routine."),
+  ("Which accounting software can you use?","Tell us what you use. We can usually work in the common systems, and we will confirm before you commit."),
+  ("How often will I receive reports?","Monthly as standard. If you want a view more often, we can agree that."),
+  ("Do you handle payroll?","We can support payroll processing and records. We confirm the exact scope with you before we begin.")],
+ cta="Tell us where your books stand today and we will suggest a clear plan.")
+
+def _li(items): return "".join(f"<li>{x}</li>" for x in items)
+
+def detail_page(file):
+    d = DETAIL[file]; t = d["title"]
+    sub = ('<div class="subnav" aria-label="On this page"><div class="wrap">'
+           '<a href="#overview">Overview</a><a href="#what">What we do</a><a href="#how">How we help</a>'
+           '<a href="#process">Process</a><a href="#approach">Our approach</a><a href="#faq">FAQ</a></div></div>')
+    glance = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in d["glance"])
+    def _cards(items): return "".join(f'<div class="card"><div class="ico">{ICON[i]}</div><h3>{a}</h3><p>{b}</p></div>' for i, a, b in items)
+    if "tabs" in d:
+        btns = '<div class="tabs" role="tablist" aria-label="Choose a practice type">' + "".join(
+            f'<button type="button" role="tab" class="tabbtn" data-tab="{i}" aria-selected="{"true" if i == 0 else "false"}">{name}</button>'
+            for i, (name, _, _) in enumerate(d["tabs"])) + '</div>'
+        panels = "".join(
+            f'<div class="tabpanel" role="tabpanel" data-panel="{i}"><h3 class="panelh">{name}</h3><div class="grid g3">{_cards(items)}</div>'
+            f'<div class="xwrap">{"".join(_chips(*x) for x in extras)}</div></div>'
+            for i, (name, items, extras) in enumerate(d["tabs"]))
+        what_sec = (f'<section class="alt" id="what"><div class="wrap"><div class="head c"><span class="eyebrow">What we do</span><h2>{d["what_h"]}</h2></div>{btns}{panels}</div></section>')
+        extras_sec = ""
+    else:
+        what_sec = (f'<section class="alt" id="what"><div class="wrap"><div class="head c"><span class="eyebrow">What we do</span><h2>{d["what_h"]}</h2></div><div class="grid g3">{_cards(d["what"])}</div></div></section>')
+        extras_sec = '<section class="alt"><div class="wrap">' + "".join(_chips(*x) for x in d["extras"]) + '</div></section>'
+    rows = "".join(f'<div class="psrow"><div class="bad"><h3>{a}</h3><p>{b}</p></div><div class="arr" aria-hidden="true">&#10140;</div><div class="good"><h3>{c}</h3><p>{e}</p></div></div>' for a, b, c, e in d["how"])
+    n = len(d["steps"])
+    flow = "".join(f'<li><span class="num">{i+1}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(d["steps"]))
+    faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in d["faq"])
+    others = "".join(f'<a class="card" href="{h}"><div class="ico">{i}</div><h3>{tt}</h3><p>{dd}</p><span class="more">Learn more</span></a>' for h, i, tt, dd in SERVICES if h != file)
+    # with tabs the "how" section is white and extras live inside the panels
+    how_cls = "" if extras_sec else ""
+    body = (sub +
+     f'<section id="overview"><div class="wrap split"><div><span class="eyebrow">Overview</span><h2>{d["h2"]}</h2><p>{d["p"][0]}</p><p>{d["p"][1]}</p>'
+     f'<ul class="ticks">{_li(d["hl"])}</ul><a class="btn" href="contact.html?service={quote(t)}">Talk to us about {t.lower()}</a></div>'
+     f'<aside class="glance"><h3>At a glance</h3><dl>{glance}</dl></aside></div></section>'
+     + what_sec +
+     f'<section id="how"><div class="wrap"><div class="head c"><span class="eyebrow">How we help</span><h2>Common problems, and what we do about them</h2></div>'
+     f'<div class="pshead" aria-hidden="true"><span>The challenge</span><span></span><span>How we help</span></div><div class="ps">{rows}</div></div></section>'
+     + extras_sec +
+     f'<section id="process"{"" if extras_sec else " class=alt"}><div class="wrap"><div class="head c"><span class="eyebrow">Our process</span><h2>How a typical engagement runs</h2></div><ol class="flow" style="--n:{n}">{flow}</ol></div></section>'
+     f'<section id="approach"{" class=alt" if extras_sec else ""}><div class="wrap"><div class="head c"><span class="eyebrow">Our approach</span><h2>{d["pref_h"]}</h2></div><div class="grid g3">{_cards(d["prefs"])}</div>'
+     f'<div class="receive"><div><h3>What you receive</h3><p>The things you can expect to see from us as the work goes on.</p></div><ul class="ticks two">{_li(d["receive"])}</ul></div></div></section>'
+     f'<section id="faq"{"" if extras_sec else " class=alt"}><div class="wrap" style="max-width:820px"><div class="head c"><span class="eyebrow">FAQ</span><h2>Questions about {t.lower()}</h2></div>{faq}</div></section>'
+     f'<section{" class=alt" if extras_sec else ""}><div class="wrap"><div class="head c"><h2>Our other services</h2></div><div class="grid g3">{others}</div></div></section>'
+     + cta(d["cta"]))
+    return (t, d["lead"], body, "svc")
+
+for _f in DETAIL:
+    pages[_f] = detail_page(_f)
+
+# services overview page
+_svc_cards = '<div class="grid g4">' + "".join(
+    f'<a class="card top" href="{h}"><div class="ico">{i}</div><h3>{t}</h3><p>{d}</p><ul class="mini">{_li(DETAIL[h]["hl"][:3])}</ul><span class="more">View full details</span></a>'
+    for h, i, t, d in SERVICES) + '</div>'
+pages["services.html"] = ("Our Services","Recruitment and staffing, medical and dental billing, software development and accounting services from Atrivio Technologies.",
+ '<section><div class="wrap"><div class="head c"><span class="eyebrow">What we offer</span><h2>Four services, each handled by people who know the work</h2>'
+ '<p>Use one service or combine several. Open any card for the full picture: what we do, how we help, how we work and the questions clients ask most.</p></div>'
+ + _svc_cards + '</div></section>'
+ '<section class="alt"><div class="wrap"><div class="head c"><span class="eyebrow">How we work</span><h2>The same simple path for every service</h2></div><ol class="flow" style="--n:4">'
+ '<li><span class="num">1</span><h3>Understand</h3><p>We learn your goals, tools and challenges.</p></li>'
+ '<li><span class="num">2</span><h3>Plan</h3><p>We agree scope, responsibilities and timing in writing.</p></li>'
+ '<li><span class="num">3</span><h3>Deliver</h3><p>Our team does the work and keeps you updated.</p></li>'
+ '<li><span class="num">4</span><h3>Review</h3><p>We look at results together and improve.</p></li></ol></div></section>'
+ + cta("Not sure which service you need? Tell us what is slowing you down."), "inner")
+
 
 # PORTFOLIO
 # NOTE: these are representative engagement types. When you have real, approved
 # client work, replace the entries below (keep the same fields) with real case studies.
 PROJECTS = [
- ("staffing","Staffing","Building a project team in weeks, not months",
+ ("staffing","Recruitment & Staffing","Building a project team in weeks, not months",
   "A growing company needs several skilled people at once and cannot pause delivery to run long hiring cycles.",
   "We confirm the roles and skills needed, screen candidates against them, present a focused shortlist and support the start date.",
   "The right people in place sooner, with fewer interview rounds for your own team."),
- ("staffing","Staffing","Covering a skills gap on a contract basis",
+ ("staffing","Recruitment & Staffing","Covering a skills gap on a contract basis",
   "A team loses a key specialist mid-project, or needs expertise for a fixed period only.",
   "We match a contract professional to the task, agree the term in writing and arrange simple extension or exit terms.",
   "Work keeps moving without the cost of a permanent hire."),
- ("cloud","Cloud","Moving from on-site servers to the cloud",
-  "Ageing office servers are costly to maintain, hard to back up and tie your team to one location.",
-  "We review what you run today, plan the move in stages, migrate with backups in place and train your team on the new setup.",
-  "Safer data, easier remote access and fewer hardware worries."),
- ("cloud","Cloud","Bringing a rising cloud bill under control",
-  "Monthly cloud costs keep climbing and nobody is sure which services are really needed.",
-  "We audit usage, remove what is idle, right-size what remains and set up monitoring so costs stay visible.",
-  "Predictable spending and a clear view of what you pay for."),
- ("medical-billing","Medical Billing","Cleaning up claim submissions for a practice",
+ ("billing","Medical Billing","Cleaning up claim submissions for a practice",
   "Claims are rejected for avoidable errors, which delays payment and creates extra work for the front office.",
   "We review the submission process, tighten charge entry and checks before claims go out, and track rejections to find patterns.",
   "Cleaner claims and fewer resubmissions."),
- ("medical-billing","Medical Billing","Following up on delayed and denied payments",
+ ("billing","Medical Billing","Following up on delayed and denied payments",
   "Unpaid claims sit in the system because no one has time to chase them.",
   "We work through outstanding accounts, follow up with payers, appeal where appropriate and report on what is still open.",
   "Better visibility of money owed and faster recovery."),
+ ("billing","Dental Billing","Reducing insurance denials for a dental office",
+  "Claims come back denied because coverage limits and missing attachments were not caught before treatment.",
+  "We verify benefits ahead of appointments, prepare claims with the documents payers expect and follow up on every denial.",
+  "Fewer avoidable denials and a clearer picture of what insurance will pay."),
+ ("billing","Dental Billing","Taking insurance follow-up off a busy front desk",
+  "Staff spend hours on hold with payers instead of looking after patients.",
+  "We take over claim status calls, pre-authorisation tracking and payment posting, and report back on what is outstanding.",
+  "A calmer front desk and more consistent collections."),
+ ("software","Software Development","Replacing spreadsheets with a simple business app",
+  "A team tracks jobs, customers and invoices across several spreadsheets, so data is duplicated and mistakes creep in.",
+  "We map the process, design a simple web app around it, build it in small releases and train the team to use it.",
+  "One source of truth, less re-typing and fewer errors."),
+ ("software","Software Development","Connecting two systems that do not talk to each other",
+  "Staff copy data by hand between a booking system and an accounting tool every week.",
+  "We build an integration that moves the data automatically and flags anything that needs a person to decide.",
+  "Hours saved each week and fewer transcription errors."),
  ("accounting","Accounting","Catching up and organising the books",
   "Records have fallen behind, receipts are scattered and filing deadlines feel risky.",
   "We reconcile accounts, sort transactions into the right categories and set up a simple monthly routine.",
@@ -225,7 +520,7 @@ PROJECTS = [
 def _pcard(c,tag,title,sit,how,gain):
     return (f'<article class="pcard" data-cat="{c}"><span class="ptag">{tag}</span><h3>{title}</h3><dl>'
             f'<dt>The situation</dt><dd>{sit}</dd><dt>Our approach</dt><dd>{how}</dd><dt>What you gain</dt><dd>{gain}</dd></dl></article>')
-_filters=[("all","All work"),("staffing","Staffing"),("cloud","Cloud"),("medical-billing","Medical billing"),("accounting","Accounting")]
+_filters=[("all","All work"),("staffing","Recruitment & staffing"),("billing","Medical & dental billing"),("software","Software development"),("accounting","Accounting")]
 _fbar='<div class="filters" role="group" aria-label="Filter work by service">'+"".join(f'<button type="button" class="fbtn" data-f="{k}" aria-pressed="{"true" if k=="all" else "false"}">{v}</button>' for k,v in _filters)+'</div>'
 _script='''<script>
 (function(){var b=document.querySelectorAll('.fbtn'),c=document.querySelectorAll('.pcard');
@@ -238,12 +533,14 @@ pages["portfolio.html"] = ("Our Portfolio","See the kinds of challenges Atrivio 
  '<section><div class="wrap"><div class="head c"><span class="eyebrow">Our work</span><h2>Challenges we solve, and how we solve them</h2>'
  '<p>These examples show the types of work we take on across our services. Each one follows the same path: understand the situation, agree a plan, deliver and review.</p></div>'
  + _fbar + '<div class="pgrid">' + "".join(_pcard(*p) for p in PROJECTS) + '</div></div></section>'
- '<section class="alt"><div class="wrap"><div class="head c"><span class="eyebrow">How we measure success</span><h2>What good work looks like</h2></div><div class="grid g4">'
+ + testimonials_section() +
+ '<section><div class="wrap"><div class="head c"><span class="eyebrow">How we measure success</span><h2>What good work looks like</h2></div><div class="grid g4">'
  + "".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t,d in _measure) + '</div></div></section>'
  + cta("Tell us about your project and we will suggest a practical way to start.") + _script, "inner")
 
 # FAQ
-qa=[("Which services do you offer?","Staffing, cloud solutions, medical billing, and accounting and bookkeeping."),
+qa=[("Which services do you offer?","Recruitment and staffing, medical and dental billing, software development, and accounting and bookkeeping."),
+("Do you build custom software?","Yes. We design and build web applications, mobile apps, internal tools and integrations, and we support them after launch."),
 ("Can I use only one service?","Yes. Many clients start with one service and add others later."),
 ("How quickly will I hear back after contacting you?","We aim to reply within one working day."),
 ("Do you offer short-term engagements?","Yes. We offer short-term, long-term and project-based options."),
@@ -252,22 +549,36 @@ pages["faq.html"] = ("FAQ","Answers to common questions about working with Atriv
  '<section><div class="wrap" style="max-width:780px">'+"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in qa)+f'</div></section>{cta("Still have a question? Send it to us.")}',"inner")
 
 # CONTACT
-opts="".join(f"<option>{t}</option>" for _,_,t,_ in SERVICES)+"<option>Something else</option>"
-pages["contact.html"] = ("Contact Us","Tell us what you need and we will get back to you.", f'''
+_e = html.escape
+opts = "".join(f'<option value="{_e(t)}">{_e(t)}</option>' for _,_,t,_ in SERVICES) + '<option value="Not sure yet">Not sure yet, I would like advice</option>'
+pages["contact.html"] = ("Contact Us","Tell us what you need and we will get back to you within one working day.", f'''
 <section><div class="wrap split" style="align-items:start"><div class="info"><h2>Let's talk about your business</h2>
-<p style="margin-bottom:24px">Fill in the form or reach us directly. We reply within one working day.</p>
-<p><b>Phone</b><a href="tel:{CONTACT["tel"]}">{CONTACT["phone"]}</a></p><p><b>Email</b><a href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></p><p><b>Address</b><a href="{MAP_URL}" target="_blank" rel="noopener">{CONTACT["address"]}</a></p><a class="btn wa-btn" href="{WA_URL}" target="_blank" rel="noopener">{WA_ICON}<span>Chat on WhatsApp</span></a></div>
-<div class="card"><form id="contact-form">
-<div class="row2"><div><label for="name">Full name</label><input id="name" name="name" required></div><div><label for="company">Company</label><input id="company" name="company"></div></div>
-<div class="row2"><div><label for="email">Email</label><input id="email" name="email" type="email" required></div><div><label for="phone">Phone</label><input id="phone" name="phone" type="tel"></div></div>
-<div><label for="service">I am interested in</label><select id="service" name="service">{opts}</select></div>
-<div><label for="message">Message</label><textarea id="message" name="message" rows="5" required></textarea></div>
-<button class="btn" type="submit">Send message</button><div class="note" id="sent">Your email app should open with the message ready to send.</div></form></div></div></section>''',"inner")
+<p style="margin-bottom:24px">Send us your details and tell us which service you are interested in. We reply within one working day.</p>
+<p><b>Phone</b><a href="tel:{CONTACT["tel"]}">{CONTACT["phone"]}</a></p><p><b>Email</b><a href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></p><p><b>Address</b><a href="{MAP_URL}" target="_blank" rel="noopener">{CONTACT["address"]}</a></p>
+<h3 style="margin:30px 0 12px;font-size:1.1rem">What happens next</h3>
+<ol class="next"><li><span>1</span><div><b>We review your request</b><em>A team member reads your details and the service you chose.</em></div></li>
+<li><span>2</span><div><b>We get in touch</b><em>Within one working day, by phone or email.</em></div></li>
+<li><span>3</span><div><b>We agree a plan</b><em>A short conversation, then a clear written proposal.</em></div></li></ol></div>
+<div class="card formcard"><form id="contact-form" data-endpoint="{_e(CONTACT["sheet_url"])}" autocomplete="on">
+<div><label for="name">Full name <i>*</i></label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name"></div>
+<div class="row2"><div><label for="phone">Phone number <i>*</i></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+1 555 000 0000"></div>
+<div><label for="email">Email address <i>*</i></label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@company.com"></div></div>
+<div><label for="service">Which service do you need help with? <i>*</i></label><select id="service" name="service" required><option value="" disabled selected>Select a service</option>{opts}</select></div>
+<div><label for="message">Anything you would like to add? <span class="opt">(optional)</span></label><textarea id="message" name="message" rows="4" maxlength="1500" placeholder="Tell us a little about your business or what you need"></textarea></div>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="source" value="">
+<button class="btn" type="submit">Send my request</button>
+<p class="consent">By sending this form you agree that Atrivio Technologies may contact you about your enquiry. We do not share your details.</p>
+<div class="note" id="sent" role="status" aria-live="polite"></div></form>
+<div class="success" id="success" hidden><svg viewBox="0 0 52 52" width="72" height="72" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="var(--teal)" stroke-width="3"/><path d="M15 27l8 8 14-16" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h3>Thank you, we have your request</h3><p>A member of our team will contact you within one working day.</p><button type="button" class="btn" id="again">Send another request</button></div></div></div></section>''',"inner")
 
 for f,(t,d,body,*rest) in pages.items():
     hero=None
     if rest and rest[0]=="inner":
         hero=inner(f,t,d)
+    elif rest and rest[0]=="svc":
+        hero=inner(f,t,d,parent=("services.html","Services"))
     elif rest and not isinstance(rest[0],str): hero=rest[0]
     if f=="index.html": hero=rest[0]
     open(f,"w",encoding="utf-8").write(page(f,t,d,body,hero))
