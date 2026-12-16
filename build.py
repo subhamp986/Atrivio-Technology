@@ -5,7 +5,7 @@ CONTACT = {"phone": "+1 (307) 201-6777", "tel": "+13072016777",
            "address": "30 N Gould St, Sheridan, Wyoming 82801, US",
            # Paste the Google Apps Script "web app" URL here (see the setup steps). While it is empty,
            # the contact form falls back to opening the visitor's email app.
-           "sheet_url": "https://script.google.com/macros/s/AKfycbwBCFsbXrOrcbWBO1r3SBHQWCzn9WS3X8KBUjoZdJUEEQp0buxAPEjxsyS0QwEjLcGs/exec"}
+           "sheet_url": "https://script.google.com/macros/s/AKfycbxVXo1lamsdNEy3AbAAK7v9ZlP5yMs_imEjj2NT1c11K117faGbO2M08oTFm_w9y6Kh/exec"}
 from urllib.parse import quote
 MAP_URL = "https://www.google.com/maps/search/?api=1&query=" + quote(CONTACT["address"])
 
