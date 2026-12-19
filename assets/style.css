@@ -1,4 +1,4 @@
-:root{--navy:#0b2f2a;--teal:#1a8a68;--teal-d:#126a50;--mint:#e3f3ec;--sand:#f4f8f5;--amber:#f08a3c;--ink:#1f2d2a;--mute:#5a6b66;--line:#dce6e1}
+:root{--navy:#0b2545;--teal:#1d5fa8;--teal-d:#154a85;--mint:#e8f0fa;--sand:#f5f8fc;--amber:#f08a3c;--ink:#1c2733;--mute:#5a6a7a;--line:#dbe4ee}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);line-height:1.65;background:#fff}
@@ -201,7 +201,7 @@ footer a{transition:color .2s,padding-left .2s}footer li a:hover{padding-left:4p
 .info a{color:var(--teal);font-weight:600}
 @media(max-width:900px){.page-hero::after{width:240px;height:240px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .reveal{opacity:1;transform:none}}
-/* ===== EXTRA EFFECTS (paste at the very END of assets/style.css) ===== */
+/* ===== EXTRA EFFECTS ===== */
 /* 1. shine sweep on buttons */
 .btn{position:relative;overflow:hidden}
 .btn::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);pointer-events:none}
@@ -269,13 +269,11 @@ details[open] p{animation:fadeUp .4s both}
 @keyframes ripple{to{transform:scale(4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.w>span{transform:none}.js .ph.curtain{clip-path:none}.caret{animation:none}}
 
-/* ===== SERVICE DETAIL PAGES (batch 3) ===== */
-/* 5-card grid that wraps nicely */
+/* ===== SERVICE DETAIL PAGES (batch 3) + TABS ===== */
 .gauto{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
 .mini{list-style:none;margin:14px 0 0;display:grid;gap:6px;font-size:.92rem;color:var(--mute)}
 .mini li{padding-left:22px;position:relative}
 .mini li::before{content:"\2713";position:absolute;left:0;color:var(--teal);font-weight:800}
-/* Services dropdown */
 nav li.has-sub{position:relative}
 nav li.has-sub>a::after{content:"\25BE";margin-left:6px;font-size:.8em}
 nav .sub{position:absolute;top:100%;left:-14px;min-width:260px;display:block;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 36px rgba(11,47,42,.14);padding:8px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s;z-index:30}
@@ -283,7 +281,6 @@ nav li.has-sub:hover>.sub,nav li.has-sub:focus-within>.sub{opacity:1;visibility:
 nav .sub li{display:block}
 nav .sub a{display:block;padding:10px 14px;border-radius:8px;background:none;font-weight:600;white-space:nowrap}
 nav .sub a:hover,nav .sub a.on{background:var(--mint);color:var(--teal-d)}
-/* sticky in-page menu */
 .subnav{position:sticky;top:74px;z-index:15;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .subnav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
 .subnav .wrap::-webkit-scrollbar{display:none}
@@ -291,12 +288,10 @@ nav .sub a:hover,nav .sub a.on{background:var(--mint);color:var(--teal-d)}
 .subnav a:hover{background:var(--mint);color:var(--teal-d)}
 .subnav a.active{background:var(--teal);color:#fff}
 section[id]{scroll-margin-top:140px}
-/* at a glance card */
 .glance{background:var(--mint);border-radius:16px;padding:32px;border:1px solid #cfe7dc}
 .glance h3{margin-bottom:14px}
 .glance dt{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-d);margin-top:14px}
 .glance dd{color:var(--ink);font-weight:600}
-/* challenge -> help rows */
 .pshead,.psrow{display:grid;grid-template-columns:1fr 46px 1fr;gap:14px}
 .pshead{margin-bottom:10px;font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .pshead span:last-child{color:var(--teal-d)}
@@ -310,7 +305,6 @@ section[id]{scroll-margin-top:140px}
 @keyframes nudge{50%{transform:translateX(6px)}}
 .js .psrow{opacity:0;transform:translateX(-22px);transition:opacity .6s ease,transform .6s ease;transition-delay:calc(var(--i,0)*130ms)}
 .js .ps.seen .psrow{opacity:1;transform:none}
-/* chip lists */
 .xblock+.xblock{margin-top:44px}
 .xblock h3{font-size:1.3rem;margin-bottom:6px}
 .xblock>p{color:var(--mute);margin-bottom:18px;max-width:720px}
@@ -320,7 +314,6 @@ section[id]{scroll-margin-top:140px}
 .js .pills span{opacity:0;transform:scale(.85)}
 .js .pills.seen span{opacity:1;transform:none;transition:opacity .4s,transform .4s,background .2s,color .2s,border-color .2s;transition-delay:calc(var(--i,0)*40ms),calc(var(--i,0)*40ms),0s,0s,0s}
 .js .pills.seen span:hover{transform:translateY(-3px);transition-delay:0s}
-/* process flow */
 .flow{list-style:none;display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:18px}
 .flow li{position:relative;padding-top:60px;text-align:center}
 .flow .num{position:absolute;top:0;left:50%;margin-left:-22px;width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:'Sora',sans-serif;font-weight:700;z-index:1;box-shadow:0 0 0 6px var(--mint)}
@@ -333,11 +326,9 @@ section[id]{scroll-margin-top:140px}
 .js .flow .num{transform:scale(.4);opacity:0}
 .js .flow.seen .num{transform:none;opacity:1;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s;transition-delay:calc(var(--i,0)*.3s)}
 .js .flow.seen li::after{transform:scaleX(1);transition:transform .5s ease;transition-delay:calc(var(--i,0)*.3s + .15s)}
-/* approach: what you receive */
 .receive{margin-top:34px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:14px;padding:28px 32px;display:grid;grid-template-columns:.8fr 1.2fr;gap:28px;align-items:center}
 .receive h3{margin-bottom:6px}.receive p{color:var(--mute)}
 .receive .ticks{margin:0}
-/* check marks pop in one by one */
 .js .ticks li::before{transform:scale(0)}
 .js .ticks.seen li::before{transform:scale(1);transition:transform .4s cubic-bezier(.3,1.6,.5,1);transition-delay:calc(var(--i,0)*120ms)}
 @media(max-width:900px){
@@ -355,8 +346,6 @@ section[id]{scroll-margin-top:140px}
   .js .flow.seen li::after{transform:scaleY(1)}
 }
 @media(prefers-reduced-motion:reduce){.psrow .arr{animation:none}.js .psrow,.js .pills span,.js .flow .num{opacity:1;transform:none}.js .ticks li::before{transform:none}.js .flow li::after{transform:none}}
-
-/* ===== TABS (medical / dental) ===== */
 .tabs{display:none}
 .js .tabs{display:flex;justify-content:center;gap:6px;background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:6px;width:max-content;max-width:100%;margin:0 auto 34px}
 .tabbtn{border:0;background:transparent;font:inherit;font-weight:700;color:var(--ink);padding:11px 26px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
@@ -372,8 +361,8 @@ section[id]{scroll-margin-top:140px}
 @media(max-width:600px){.tabbtn{padding:10px 16px;font-size:.92rem}}
 
 /* ===== LOGO, CONTACT FORM, TESTIMONIALS (batch 4) ===== */
-.logo img{display:block;height:46px;width:auto}
-footer .logo img{height:50px}
+.logo img{display:block;height:60px;width:auto;object-fit:contain}
+footer .logo img{height:58px}
 /* contact form */
 .formcard form label{display:block}
 .formcard label i{color:#d64545;font-style:normal}
@@ -414,3 +403,118 @@ select:invalid{color:var(--mute)}select option{color:var(--ink)}
 .tsvc{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--teal-d);background:var(--mint);padding:4px 12px;border-radius:999px}
 @media(max-width:900px){.tgrid{grid-template-columns:1fr}.logo img{height:40px}}
 @media(prefers-reduced-motion:reduce){.ticker.reviews{white-space:normal;overflow:visible}.ticker.reviews .ticker-track{flex-wrap:wrap;justify-content:center;row-gap:8px}}
+
+/* ===== BATCH 5: new colours, logo, social icons, responsive, speed, contact form ===== */
+/* --- 1. colours that were hard-coded green --- */
+.hero{background:linear-gradient(105deg,var(--navy) 55%,#1a3f6e)}
+.hero2{background:radial-gradient(circle at 85% 20%,#1b4f8a 0,var(--navy) 55%)}
+.hero2::before,.hero2::after{filter:none}
+.hero2::after{background:radial-gradient(circle,rgba(29,95,168,.5),transparent 65%)}
+.ph{background:linear-gradient(135deg,#dbe8f6,#bcd3ec)}
+.ph::after{color:#3b5f86}
+.hero p,.page-hero p{color:#d3e0ef}
+.hero2 p,section.dark p,section.dark{color:#d3e0ef}
+.cta p{color:#e4eefa}
+.glance{border-color:#cfe0f3}
+.psrow .good{border-color:#c3d8f0}
+.tabbtn[aria-selected="true"]{box-shadow:0 6px 16px rgba(29,95,168,.35)}
+header.site.scrolled{box-shadow:0 6px 22px rgba(11,37,69,.10)}
+.btn:hover{box-shadow:0 10px 22px rgba(11,37,69,.22)}
+.grid .card:hover,.pcard:hover,.tcard:hover{box-shadow:0 16px 34px rgba(11,37,69,.12)}
+.stack .illus{box-shadow:0 18px 40px rgba(11,37,69,.10)}
+details[open]{box-shadow:0 8px 20px rgba(11,37,69,.08)}
+nav .sub{box-shadow:0 18px 36px rgba(11,37,69,.14)}
+
+/* --- 2. logo mark sizing: full symbol, no wordmark text --- */
+.logo img{height:60px;width:auto;object-fit:contain;object-position:center}
+footer .logo img{height:58px;width:auto}
+@media(max-width:900px){.logo img{height:54px;width:auto}}
+
+/* --- 3. social icons --- */
+.social{display:flex;gap:10px;margin-top:16px}
+.social a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#fff;transition:background .2s,transform .2s}
+.social a:hover{background:var(--amber);transform:translateY(-3px)}
+.social svg{width:20px;height:20px}
+footer li a{padding-left:0}
+
+/* --- 4. smooth, responsive base --- */
+html{scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+img,video{max-width:100%;height:auto}
+.wrap{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
+.info a,footer a,.card p,.pcard dd{overflow-wrap:anywhere}
+.burger{min-width:44px;min-height:44px;border-radius:8px}
+.btn,.fbtn,.tabbtn,summary,nav a{-webkit-tap-highlight-color:transparent}
+.hero2::before,.hero2::after,.page-hero::after{will-change:auto}
+footer{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.typed-line{min-height:3.4em}
+@media(min-width:901px){.typed-line{min-height:1.8em}}
+@media(min-width:901px) and (max-width:1100px){nav ul{gap:16px}nav a{font-size:.92rem}}
+@media(max-width:900px){
+  nav{max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px);overflow-y:auto;box-shadow:0 18px 30px rgba(11,37,69,.12)}
+  nav ul{width:100%}
+  nav li{width:100%}
+  nav a:not(.btn){display:block;padding:10px 0}
+  nav .btn{display:block;text-align:center;margin-top:6px}
+  .hero2 p,.hero p{max-width:none}
+  .acts .btn{flex:1 1 180px;text-align:center}
+}
+/* tablets: two columns instead of one long column */
+@media(min-width:600px) and (max-width:900px){
+  .g3,.steps,.tgrid,footer .cols{grid-template-columns:repeat(2,1fr)}
+  .gauto{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .hero2 .wrap,.split,.split.rev{gap:36px}
+  .stack,.hvis,.collage{max-width:640px;margin:0 auto;width:100%}
+}
+/* phones */
+@media(max-width:600px){
+  .wrap{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+  section{padding:44px 0}
+  .head{margin-bottom:28px}
+  .card,.pcard,.tcard{padding:22px 20px}
+  .block,.glance{padding:24px 20px}
+  .receive{padding:22px 20px}
+  .hero2 .acts,.hero .acts{flex-direction:column}
+  .acts .btn{flex:none;width:100%}
+  .chips{gap:8px 16px}
+  .floatcard{left:8px;bottom:16px;padding:10px 14px}
+  .stats{grid-template-columns:1fr 1fr;gap:16px}
+  .stats b{font-size:1.6rem}
+  .filters{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .fbtn{white-space:nowrap;flex:none}
+  .totop{width:42px;height:42px;right:14px}
+  .page-hero{padding:46px 0}
+  .tabs{max-width:100%}
+  .ticker span{font-size:.92rem;padding:0 14px}
+}
+@media(max-width:380px){
+  .collage{grid-template-rows:130px 130px}
+  .hero2 h1{font-size:1.85rem}
+  .subnav a{padding:7px 12px;font-size:.85rem}
+}
+@media(min-width:1500px){.wrap{max-width:1240px}}
+
+/* --- 5. speed: lighter animation work --- */
+.reveal,.tilt,.ticker-track{backface-visibility:hidden}
+@media(max-width:900px),(hover:none){.spot,.hero2::before{display:none}.tilt{will-change:auto}}
+@media(max-width:600px){.hero2::after,.page-hero::after{animation:none}}
+
+/* --- 6. contact form --- */
+form[hidden],.success[hidden],[hidden].tabpanel{display:none!important}
+input,select,textarea{font-size:16px;min-height:48px;transition:border-color .2s,box-shadow .2s,background .2s}
+textarea{resize:vertical;min-height:110px}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,95,168,.18);outline:0}
+[aria-invalid="true"]{border-color:#d64545!important;background:#fff8f7}
+[aria-invalid="true"]:focus{box-shadow:0 0 0 3px rgba(214,69,69,.18)}
+.ferr{display:block;color:#b3261e;font-size:.84rem;font-weight:600;margin-top:5px;min-height:0}
+.ferr:empty{display:none}
+.btn[disabled]{opacity:.75;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.loading::after{content:"";display:inline-block;width:14px;height:14px;margin-left:10px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.formcard button[type=submit]{width:100%;min-height:50px}
+.note.err{border-left:4px solid #d64545}
+.success:focus{outline:0}
+@media(max-width:600px){.formcard{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){.btn.loading::after{animation:none}html{scroll-behavior:auto}}

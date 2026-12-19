@@ -1,55 +1,102 @@
 (function(){
-  /* mobile menu */
-  var burger=document.querySelector('.burger');
-  if(burger){burger.addEventListener('click',function(){
-    var n=document.querySelector('nav');var o=n.classList.toggle('open');
-    this.setAttribute('aria-expanded',o);});}
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* contact form: saves each enquiry to your Google Sheet (falls back to email until the sheet URL is set) */
+  /* one shared, throttled scroll handler (keeps scrolling smooth) */
+  var cbs=[],ticking=false;
+  window.atrScroll=function(fn){cbs.push(fn);fn();};
+  window.addEventListener('scroll',function(){
+    if(ticking)return;ticking=true;
+    requestAnimationFrame(function(){ticking=false;for(var i=0;i<cbs.length;i++)cbs[i]();});
+  },{passive:true});
+
+  /* mobile menu: opens, closes on link tap, outside tap, Esc and when resized to desktop */
+  var burger=document.querySelector('.burger'),nav=document.querySelector('nav');
+  function setMenu(o){
+    nav.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);
+    burger.setAttribute('aria-label',o?'Close menu':'Open menu');
+    burger.innerHTML=o?'&#10005;':'&#9776;';
+  }
+  if(burger&&nav){
+    burger.addEventListener('click',function(){setMenu(!nav.classList.contains('open'));});
+    nav.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a'))setMenu(false);});
+    document.addEventListener('click',function(e){
+      if(nav.classList.contains('open')&&!nav.contains(e.target)&&!burger.contains(e.target))setMenu(false);});
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);burger.focus();}});
+    window.addEventListener('resize',function(){if(window.innerWidth>900&&nav.classList.contains('open'))setMenu(false);});
+  }
+
+  /* contact form: inline validation, loading state, saves to your Google Sheet (email fallback if no sheet URL) */
   var f=document.getElementById('contact-form');
   if(f){
-    var started=Date.now(),sent=document.getElementById('sent'),ok=document.getElementById('success'),btn=f.querySelector('button[type=submit]');
+    f.setAttribute('novalidate','');
+    var started=Date.now(),sent=document.getElementById('sent'),ok=document.getElementById('success'),btn=f.querySelector('button[type=submit]'),E=f.elements;
     var pre=new URLSearchParams(window.location.search).get('service');
-    if(pre){[].slice.call(f.elements.service.options).forEach(function(o){if(o.value===pre){f.elements.service.value=pre;}});}
-    f.elements.source.value=(window.location.pathname.split('/').pop()||'index.html');
+    if(pre){[].slice.call(E.service.options).forEach(function(o){if(o.value===pre){E.service.value=pre;}});}
+    E.source.value=(window.location.pathname.split('/').pop()||'index.html');
     var showMsg=function(t,err){sent.textContent=t;sent.style.display='block';sent.classList.toggle('err',!!err);};
-    f.elements.phone.addEventListener('input',function(){this.setCustomValidity('');});
+    var rules={
+      name:function(v){return v.trim().length<2?'Please enter your full name.':'';},
+      phone:function(v){var d=v.replace(/\D/g,'');return(d.length<7||d.length>15||!/^[+\d\s().\-]+$/.test(v.trim()))?'Please enter a valid phone number.':'';},
+      email:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())?'':'Please enter a valid email address.';},
+      service:function(v){return v?'':'Please choose a service.';}
+    };
+    function setErr(n,msg){
+      var el=E[n],box=document.getElementById('e-'+n);
+      el.setAttribute('aria-invalid',msg?'true':'false');
+      if(msg){el.setAttribute('aria-describedby','e-'+n);}else{el.removeAttribute('aria-describedby');}
+      if(box){box.textContent=msg;}
+    }
+    function check(n){var m=rules[n](E[n].value);setErr(n,m);return !m;}
+    Object.keys(rules).forEach(function(n){
+      var el=E[n];
+      el.addEventListener('blur',function(){if(el.value.trim()){check(n);}});
+      el.addEventListener('input',function(){if(el.getAttribute('aria-invalid')==='true'){check(n);}});
+      el.addEventListener('change',function(){if(n==='service'||el.getAttribute('aria-invalid')==='true'){check(n);}});
+    });
+    var finish=function(){
+      f.hidden=true;ok.hidden=false;ok.setAttribute('tabindex','-1');
+      ok.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+      try{ok.focus({preventScroll:true});}catch(x){}
+    };
     f.addEventListener('submit',function(e){
       e.preventDefault();
-      var digits=f.elements.phone.value.replace(/\D/g,'');
-      if(digits.length<7||digits.length>15){f.elements.phone.setCustomValidity('Please enter a valid phone number');}
-      if(!f.checkValidity()){f.reportValidity();return;}
+      if(btn.disabled)return;
+      var bad=null;
+      Object.keys(rules).forEach(function(n){if(!check(n)&&!bad){bad=E[n];}});
+      if(bad){showMsg('Please correct the highlighted fields and try again.',true);bad.focus();return;}
+      sent.style.display='none';
       var d=new FormData(f);
-      var finish=function(){f.hidden=true;ok.hidden=false;ok.scrollIntoView({behavior:'smooth',block:'center'});};
       if(d.get('website')||Date.now()-started<2500){finish();return;}        /* spam bots: pretend success, store nothing */
       var endpoint=f.getAttribute('data-endpoint');
-      if(!endpoint){                                                          /* no sheet connected yet: email fallback */
+      if(!endpoint){                                                          /* no sheet connected: email fallback */
         var body='Name: '+d.get('name')+'\nPhone: '+d.get('phone')+'\nEmail: '+d.get('email')+'\nService: '+d.get('service')+'\n\n'+(d.get('message')||'');
         window.location.href='mailto:info@atriviotechnologies.com?subject='+encodeURIComponent('Website enquiry: '+d.get('service'))+'&body='+encodeURIComponent(body);
         showMsg('Your email app should open with the message ready to send.');return;
       }
-      var old=btn.textContent;btn.disabled=true;btn.textContent='Sending...';
+      if(navigator.onLine===false){showMsg('You appear to be offline. Please check your connection and try again.',true);return;}
+      var old=btn.textContent;btn.disabled=true;btn.classList.add('loading');btn.textContent='Sending...';
       var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort();},15000);
+      var reset=function(){clearTimeout(timer);btn.disabled=false;btn.classList.remove('loading');btn.textContent=old;};
       fetch(endpoint,{method:'POST',mode:'no-cors',body:new URLSearchParams(d),signal:ctl?ctl.signal:undefined})
-        .then(function(){clearTimeout(timer);btn.disabled=false;btn.textContent=old;finish();})
-        .catch(function(){clearTimeout(timer);btn.disabled=false;btn.textContent=old;
-          showMsg('Sorry, we could not send that just now. Please try again, or email us at info@atriviotechnologies.com.',true);});
+        .then(function(){reset();finish();})
+        .catch(function(){reset();showMsg('Sorry, we could not send that just now. Please try again, or email us at info@atriviotechnologies.com.',true);});
     });
     var again=document.getElementById('again');
-    if(again){again.addEventListener('click',function(){f.reset();f.hidden=false;ok.hidden=true;sent.style.display='none';started=Date.now();});}
+    if(again){again.addEventListener('click',function(){
+      f.reset();Object.keys(rules).forEach(function(n){setErr(n,'');});
+      f.hidden=false;ok.hidden=true;sent.style.display='none';started=Date.now();E.name.focus();});}
   }
 
   /* header shadow + scroll progress bar */
   var header=document.querySelector('header.site'),bar=document.querySelector('.progress');
-  function onScroll(){
+  window.atrScroll(function(){
     var y=window.pageYOffset||document.documentElement.scrollTop;
     if(header){header.classList.toggle('scrolled',y>8);}
     if(bar){var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?y/h*100:0)+'%';}
-  }
-  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  });
 
   /* reveal-on-scroll (skipped for people who prefer reduced motion) */
-  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce||!('IntersectionObserver' in window))return;
   var sel='.head,.rowhead,.card,.pcard,.steps>div,.stats>div,.split>div,.collage .ph,details,.cta .wrap';
   var items=[].slice.call(document.querySelectorAll(sel)).filter(function(el){
@@ -66,7 +113,7 @@
     el.classList.add('reveal');io.observe(el);});
 })();
 
-/* ===== EXTRA EFFECTS (paste at the very END of assets/main.js, after the last line) ===== */
+/* ===== EXTRA EFFECTS ===== */
 (function(){
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -87,7 +134,7 @@
   up.setAttribute('aria-label','Back to top');up.innerHTML='&#8593;';
   document.body.appendChild(up);
   up.addEventListener('click',function(){window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});});
-  window.addEventListener('scroll',function(){up.classList.toggle('show',(window.pageYOffset||0)>500);},{passive:true});
+  window.atrScroll(function(){up.classList.toggle('show',(window.pageYOffset||0)>500);});
 
   /* 4. 3D tilt on cards (mouse devices only) */
   if(!reduce&&window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){
@@ -100,20 +147,31 @@
     });
   }
 
-  /* 5. gentle parallax on the home hero image */
+  /* 5. gentle parallax on the home hero image (desktop only) */
   var hv=document.querySelector('.hvis');
-  if(hv&&!reduce){window.addEventListener('scroll',function(){
-    var y=window.pageYOffset||0;if(y<900){hv.style.transform='translateY('+(y*0.06).toFixed(1)+'px)';}},{passive:true});}
+  if(hv&&!reduce&&window.innerWidth>900){window.atrScroll(function(){
+    var y=window.pageYOffset||0;if(y<900){hv.style.transform='translateY('+(y*0.06).toFixed(1)+'px)';}});}
 
-  /* 6. fade out before moving to another page of the site */
+  /* 6. quick fade before moving to another page of the site + prefetch on hover/touch */
+  var fetched={},saver=navigator.connection&&navigator.connection.saveData;
+  function internal(a){
+    var h=a.getAttribute('href');
+    return h&&h.charAt(0)!=='#'&&!/^(https?:|mailto:|tel:)/i.test(h)&&h.indexOf('.html')!==-1&&a.target!=='_blank';
+  }
+  function prefetch(e){
+    if(saver)return;
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||!internal(a)||fetched[a.href])return;
+    fetched[a.href]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.href;document.head.appendChild(l);
+  }
+  document.addEventListener('pointerover',prefetch,{passive:true});
+  document.addEventListener('touchstart',prefetch,{passive:true});
   if(!reduce){
     document.addEventListener('click',function(e){
       var a=e.target.closest&&e.target.closest('a[href]');
-      if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
-      var h=a.getAttribute('href');
-      if(a.target==='_blank'||!h||h.charAt(0)==='#'||/^(https?:|mailto:|tel:)/i.test(h)||h.indexOf('.html')===-1)return;
+      if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0||!internal(a))return;
       e.preventDefault();document.body.classList.add('leaving');
-      setTimeout(function(){window.location.href=a.href;},230);
+      setTimeout(function(){window.location.href=a.href;},140);
     });
     window.addEventListener('pageshow',function(){document.body.classList.remove('leaving');});
   }
@@ -240,7 +298,7 @@
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function initials(n){var p=n.split(/\s+/).filter(Boolean);return ((p[0]||'')[0]+((p.length>1?p[p.length-1][0]:'')||'')).toUpperCase();}
 
-  /* green band under the home hero: client testimonials, or the service names until you add some */
+  /* band under the home hero: client testimonials, or the service names until you add some */
   var hero=document.querySelector('.hero2');
   if(hero){
     var items=[],raw=document.getElementById('reviews-data');

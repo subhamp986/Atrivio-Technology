@@ -6,6 +6,9 @@ CONTACT = {"phone": "+1 (307) 201-6777", "tel": "+13072016777",
            # Paste the Google Apps Script "web app" URL here (see the setup steps). While it is empty,
            # the contact form falls back to opening the visitor's email app.
            "sheet_url": "https://script.google.com/macros/s/AKfycbxVXo1lamsdNEy3AbAAK7v9ZlP5yMs_imEjj2NT1c11K117faGbO2M08oTFm_w9y6Kh/exec"}
+# Social links: paste the full profile URL between the quotes. An empty value hides that icon.
+SOCIAL = {"instagram": "",
+          "linkedin": ""}
 from urllib.parse import quote
 MAP_URL = "https://www.google.com/maps/search/?api=1&query=" + quote(CONTACT["address"])
 
@@ -16,7 +19,7 @@ MAP_URL = "https://www.google.com/maps/search/?api=1&query=" + quote(CONTACT["ad
 #   {"service": "Medical & Dental Billing", "quote": "Our claims are cleaner and paid faster.",
 #    "name": "Jane Smith", "role": "Practice Manager, Example Dental"}
 # An entry is shown on the site only when both "quote" and "name" are filled in.
-# Nothing is shown (and the green band keeps showing your service names) until you add some.
+# Nothing is shown (and the band keeps showing your service names) until you add some.
 # Preview how they will look, without adding anything:  open index.html?preview=reviews
 # ---------------------------------------------------------------------------
 import json, html
@@ -72,13 +75,24 @@ ICON = {
  "code": _svg('<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>'),
  "tick": '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="var(--amber)"/><path d="M5.5 10.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 }
+_SOC_ICON = {
+ "instagram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor"/></svg>',
+ "linkedin": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.2 8.6H2V21h3.2V8.6zM3.6 3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM21.9 14.2c0-3.4-1.8-5.8-4.9-5.8-1.5 0-2.6.8-3.1 1.6h-.1V8.6H10.7V21h3.2v-6.5c0-1.7.3-3.3 2.4-3.3 2 0 2.1 1.9 2.1 3.4V21H22l-.1-6.8z"/></svg>'}
+def _social():
+    out = ""
+    for key, label in (("instagram", "Instagram"), ("linkedin", "LinkedIn")):
+        url = SOCIAL.get(key, "").strip()
+        if url:
+            out += f'<a href="{html.escape(url)}" target="_blank" rel="noopener noreferrer" aria-label="{label}">{_SOC_ICON[key]}</a>'
+    return f'<div class="social">{out}</div>' if out else ""
 LOGO = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><img src="assets/img/logo-horizontal.svg" alt="Atrivio Technologies" width="214" height="50"></a>'
 LOGO_W = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><img src="assets/img/logo-horizontal-white.svg" alt="Atrivio Technologies" width="214" height="50"></a>'
 def ph(cls, file, alt, w=None, h=None, eager=False):
     """Photo slot: shows assets/img/<file>. If the file is missing a soft placeholder is shown."""
     size = f' width="{w}" height="{h}"' if w and h else ''
     load = 'eager' if eager else 'lazy'
-    return f'<div class="ph {cls}" data-file="Add photo: {file}"><img src="assets/img/{file}" alt="{alt}"{size} loading="{load}" onerror="this.style.display=\'none\'"></div>'
+    prio = ' fetchpriority="high"' if eager else ''
+    return f'<div class="ph {cls}" data-file="Add photo: {file}"><img src="assets/img/{file}" alt="{alt}"{size} loading="{load}" decoding="async"{prio} onerror="this.style.display=\'none\'"></div>'
 
 NAV = [("index.html","Home"),("about.html","About"),("services.html","Services"),("portfolio.html","Portfolio"),("faq.html","FAQ"),("contact.html","Contact")]
 SERVICES = [
@@ -102,7 +116,7 @@ def page(fname, title, desc, body, hero=None):
     svc = "".join(f'<li><a href="{h}">{t}</a></li>' for h,_,t,_ in SERVICES)
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} | Atrivio Technologies</title><meta name="description" content="{desc}">
+<title>{title} | Atrivio Technologies</title><meta name="description" content="{desc}"><meta name="theme-color" content="#0b2545">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg"><link rel="stylesheet" href="assets/style.css"><script>document.documentElement.classList.add('js')</script></head><body>
@@ -116,7 +130,7 @@ def page(fname, title, desc, body, hero=None):
 <div>{LOGO_W}<p>Recruitment, medical and dental billing, software development and accounting support for growing businesses.</p></div>
 <div><h4>Company</h4><ul><li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contact.html">Contact</a></li></ul></div>
 <div><h4>Services</h4><ul>{svc}</ul></div>
-<div><h4>Reach us</h4><ul><li><a href="tel:{CONTACT["tel"]}">{CONTACT["phone"]}</a></li><li><a href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></li><li><a href="{MAP_URL}" target="_blank" rel="noopener">{CONTACT["address"]}</a></li></ul></div>
+<div><h4>Reach us</h4><ul><li><a href="tel:{CONTACT["tel"]}">{CONTACT["phone"]}</a></li><li><a href="mailto:{CONTACT["email"]}">{CONTACT["email"]}</a></li><li><a href="{MAP_URL}" target="_blank" rel="noopener">{CONTACT["address"]}</a></li></ul>{_social()}</div>
 </div><div class="copy">&copy; 2026 Atrivio Technologies. All rights reserved.</div></div></footer>
 <script src="assets/main.js"></script></body></html>'''
 
@@ -550,7 +564,7 @@ pages["faq.html"] = ("FAQ","Answers to common questions about working with Atriv
 
 # CONTACT
 _e = html.escape
-opts = "".join(f'<option value="{_e(t)}">{_e(t)}</option>' for _,_,t,_ in SERVICES) + '<option value="Not sure yet">Not sure yet, I would like advice</option>'
+opts = "".join(f'<option value="{_e(t)}">{_e(t)}</option>' for _,_,t,_ in SERVICES) + '<option value="Others">Others</option>'
 pages["contact.html"] = ("Contact Us","Tell us what you need and we will get back to you within one working day.", f'''
 <section><div class="wrap split" style="align-items:start"><div class="info"><h2>Let's talk about your business</h2>
 <p style="margin-bottom:24px">Send us your details and tell us which service you are interested in. We reply within one working day.</p>
@@ -559,11 +573,11 @@ pages["contact.html"] = ("Contact Us","Tell us what you need and we will get bac
 <ol class="next"><li><span>1</span><div><b>We review your request</b><em>A team member reads your details and the service you chose.</em></div></li>
 <li><span>2</span><div><b>We get in touch</b><em>Within one working day, by phone or email.</em></div></li>
 <li><span>3</span><div><b>We agree a plan</b><em>A short conversation, then a clear written proposal.</em></div></li></ol></div>
-<div class="card formcard"><form id="contact-form" data-endpoint="{_e(CONTACT["sheet_url"])}" autocomplete="on">
-<div><label for="name">Full name <i>*</i></label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name"></div>
-<div class="row2"><div><label for="phone">Phone number <i>*</i></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+1 555 000 0000"></div>
-<div><label for="email">Email address <i>*</i></label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@company.com"></div></div>
-<div><label for="service">Which service do you need help with? <i>*</i></label><select id="service" name="service" required><option value="" disabled selected>Select a service</option>{opts}</select></div>
+<div class="card formcard"><form id="contact-form" novalidate data-endpoint="{_e(CONTACT["sheet_url"])}" autocomplete="on">
+<div><label for="name">Full name <i>*</i></label><input id="name" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name"><small class="ferr" id="e-name" role="alert"></small></div>
+<div class="row2"><div><label for="phone">Phone number <i>*</i></label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+1 555 000 0000"><small class="ferr" id="e-phone" role="alert"></small></div>
+<div><label for="email">Email address <i>*</i></label><input id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@company.com"><small class="ferr" id="e-email" role="alert"></small></div></div>
+<div><label for="service">Which service do you need help with? <i>*</i></label><select id="service" name="service" required><option value="" disabled selected>Select a service</option>{opts}</select><small class="ferr" id="e-service" role="alert"></small></div>
 <div><label for="message">Anything you would like to add? <span class="opt">(optional)</span></label><textarea id="message" name="message" rows="4" maxlength="1500" placeholder="Tell us a little about your business or what you need"></textarea></div>
 <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <input type="hidden" name="source" value="">
