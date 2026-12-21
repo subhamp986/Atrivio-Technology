@@ -227,8 +227,7 @@ footer a{transition:color .2s,padding-left .2s}footer li a:hover{padding-left:4p
 @media(max-width:900px){.totop{right:18px}}
 /* 5. soft page fade between pages */
 @keyframes pageIn{from{opacity:0}to{opacity:1}}
-body{animation:pageIn .5s ease both}
-body.leaving{opacity:0;transition:opacity .25s ease}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 /* 6. 3D tilt cards need a little perspective help */
 .tilt{will-change:transform;transition:transform .15s ease-out,box-shadow .25s,border-color .25s}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.totop,body.leaving{transition:none}}

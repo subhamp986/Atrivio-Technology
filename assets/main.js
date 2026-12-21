@@ -166,17 +166,7 @@
   }
   document.addEventListener('pointerover',prefetch,{passive:true});
   document.addEventListener('touchstart',prefetch,{passive:true});
-  if(!reduce){
-    document.addEventListener('click',function(e){
-      var a=e.target.closest&&e.target.closest('a[href]');
-      if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0||!internal(a))return;
-      e.preventDefault();document.body.classList.add('leaving');
-      setTimeout(function(){window.location.href=a.href;},140);
-    });
-    window.addEventListener('pageshow',function(){document.body.classList.remove('leaving');});
-  }
 })();
-
 /* ===== MORE EFFECTS (batch 2) ===== */
 (function(){
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
