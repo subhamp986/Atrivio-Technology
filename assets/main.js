@@ -335,3 +335,30 @@
   },{threshold:.15});
   photos.forEach(function(p){io.observe(p.parentNode);});
 })();
+(function(){
+  function syncPhImages(){
+    document.querySelectorAll('.ph img').forEach(function(img){
+      var ph=img.closest('.ph');
+      function markLoaded(){
+        img.style.display='';
+        img.classList.add('loaded');
+        if(ph)ph.setAttribute('data-img-state','loaded');
+      }
+      function markError(){
+        if(ph)ph.setAttribute('data-img-state','error');
+      }
+      if(img.complete){
+        if(img.naturalWidth>0)markLoaded();
+        else markError();
+      }else{
+        img.addEventListener('load',markLoaded,{once:true});
+        img.addEventListener('error',markError,{once:true});
+      }
+    });
+  }
+  syncPhImages();
+  window.addEventListener('pageshow',function(){
+    document.body.classList.remove('leaving');
+    syncPhImages();
+  });
+})();

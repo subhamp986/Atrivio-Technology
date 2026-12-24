@@ -1,11 +1,13 @@
 :root{--navy:#0b2545;--teal:#1d5fa8;--teal-d:#154a85;--mint:#e8f0fa;--sand:#f5f8fc;--amber:#f08a3c;--ink:#1c2733;--mute:#5a6a7a;--line:#dbe4ee}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);line-height:1.65;background:#fff}
+html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+@view-transition{navigation:auto}
+body{font-family:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);line-height:1.65;background:#fff;overflow-x:clip}
 h1,h2,h3{font-family:'Sora','Segoe UI',sans-serif;color:var(--navy);line-height:1.2}
 a{color:var(--teal);text-decoration:none}
 img,svg{max-width:100%}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+img,video{max-width:100%;height:auto}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px;padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 /* top bar */
 .topbar{background:var(--navy);color:#cfdbe3;font-size:.88rem}
@@ -87,7 +89,7 @@ details{border:1px solid var(--line);border-radius:10px;padding:16px 20px;backgr
 summary{cursor:pointer;font-weight:700;color:var(--navy)}
 details p{margin-top:10px;color:var(--mute)}
 /* footer */
-footer{background:var(--navy);color:#b5c5d0;padding:56px 0 0;font-size:.95rem}
+footer{background:var(--navy);color:#b5c5d0;padding:56px 0 0;font-size:.95rem;content-visibility:auto;contain-intrinsic-size:auto 420px}
 footer .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:36px;padding-bottom:36px}
 footer h4{color:#fff;font-family:'Sora',sans-serif;margin-bottom:14px;font-size:1rem}
 footer ul{list-style:none}footer li{margin-bottom:8px}footer a{color:#b5c5d0}footer a:hover{color:#fff}
@@ -118,7 +120,9 @@ footer .logo small{color:var(--amber)}
 .hvis{position:relative}
 .ph{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(135deg,#d8ebe2,#b9d9cb);min-height:120px}
 .ph::after{content:attr(data-file);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;color:#3d6b5c;font-weight:700;font-size:.85rem}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.ph[data-img-state="loaded"]::before,.ph[data-img-state="loaded"]::after{content:none}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:transform .7s ease,opacity .35s ease}
+.ph img.loaded,.ph[data-img-state="loaded"] img{opacity:1}
 .hero-img{aspect-ratio:5/4;border-radius:200px 18px 18px 18px;border:6px solid rgba(255,255,255,.12)}
 .floatcard{position:absolute;left:-22px;bottom:28px;z-index:2;background:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .floatcard b{display:block;color:var(--navy);font-family:'Sora',sans-serif}.floatcard span{color:var(--mute);font-size:.9rem}
@@ -174,7 +178,6 @@ nav a:not(.btn):hover,nav a.on:not(.btn){background-size:100% 2px}
 .grid .card:hover .ico,a.card:hover .ico{background:var(--teal);color:#fff;transform:rotate(-6deg) scale(1.08)}
 .card .more::after{content:" \2192";display:inline-block;transition:transform .2s}
 a.card:hover .more::after{transform:translateX(6px)}
-.ph img{transition:transform .7s ease}
 .ph:hover img{transform:scale(1.045)}
 .stack .illus{aspect-ratio:4/3;border-radius:24px;border:1px solid var(--line);background:#fff;box-shadow:0 18px 40px rgba(11,47,42,.10)}
 details{transition:border-color .2s,box-shadow .2s}
@@ -227,7 +230,8 @@ footer a{transition:color .2s,padding-left .2s}footer li a:hover{padding-left:4p
 @media(max-width:900px){.totop{right:18px}}
 /* 5. soft page fade between pages */
 @keyframes pageIn{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+body{animation:pageIn .5s ease both}
+body.leaving{opacity:0;transition:opacity .25s ease}
 /* 6. 3D tilt cards need a little perspective help */
 .tilt{will-change:transform;transition:transform .15s ease-out,box-shadow .25s,border-color .25s}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.totop,body.leaving{transition:none}}
@@ -430,22 +434,22 @@ footer .logo img{height:58px;width:auto}
 @media(max-width:900px){.logo img{height:54px;width:auto}}
 
 /* --- 3. social icons --- */
-.social{display:flex;gap:10px;margin-top:16px}
-.social a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#fff;transition:background .2s,transform .2s}
-.social a:hover{background:var(--amber);transform:translateY(-3px)}
-.social svg{width:20px;height:20px}
+.nav-social-wrap{display:inline-flex;align-items:center}
+.nav-social{display:inline-flex;align-items:center;gap:6px}
+.nav-social a{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:#fff;color:var(--navy);border:1.5px solid #b6c8dc;padding:0;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.nav-social a:hover,.nav-social a:focus-visible{background:var(--mint);color:var(--teal-d);border-color:var(--teal-d);transform:translateY(-1px)}
+.nav-social svg{width:18px;height:18px}
+.social{display:flex;gap:8px;margin-top:14px}
+.social a{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:transparent;color:#dce8f5;border:1.5px solid rgba(255,255,255,.35);transition:background .2s,color .2s,border-color .2s,transform .2s}
+.social a:hover,.social a:focus-visible{background:rgba(29,95,168,.35);color:#fff;border-color:#fff;transform:translateY(-1px)}
+.social svg{width:18px;height:18px}
 footer li a{padding-left:0}
 
 /* --- 4. smooth, responsive base --- */
-html{scroll-padding-top:96px;-webkit-text-size-adjust:100%}
-body{overflow-x:clip}
-img,video{max-width:100%;height:auto}
-.wrap{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
 .info a,footer a,.card p,.pcard dd{overflow-wrap:anywhere}
 .burger{min-width:44px;min-height:44px;border-radius:8px}
 .btn,.fbtn,.tabbtn,summary,nav a{-webkit-tap-highlight-color:transparent}
 .hero2::before,.hero2::after,.page-hero::after{will-change:auto}
-footer{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .typed-line{min-height:3.4em}
 @media(min-width:901px){.typed-line{min-height:1.8em}}
 @media(min-width:901px) and (max-width:1100px){nav ul{gap:16px}nav a{font-size:.92rem}}
@@ -517,3 +521,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
 .success:focus{outline:0}
 @media(max-width:600px){.formcard{padding:22px 18px}}
 @media(prefers-reduced-motion:reduce){.btn.loading::after{animation:none}html{scroll-behavior:auto}}
+/* Force inner-page hero glow to match index.html */
+.page-hero,
+.page-hero::before,
+.page-hero::after {
+  background: radial-gradient(circle at 85% 20%, #1b4f8a 0, var(--navy) 55%) !important;
+}
+.page-hero::after {
+  background: radial-gradient(circle, rgba(29, 95, 168, .5), transparent 65%) !important;
+}
