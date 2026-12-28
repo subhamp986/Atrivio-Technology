@@ -76,7 +76,7 @@
       }
       if(navigator.onLine===false){showMsg('You appear to be offline. Please check your connection and try again.',true);return;}
       var old=btn.textContent;btn.disabled=true;btn.classList.add('loading');btn.textContent='Sending...';
-      var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort();},15000);
+      var ctl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctl)ctl.abort();},60000);
       var reset=function(){clearTimeout(timer);btn.disabled=false;btn.classList.remove('loading');btn.textContent=old;};
       fetch(endpoint,{method:'POST',mode:'no-cors',body:new URLSearchParams(d),signal:ctl?ctl.signal:undefined})
         .then(function(){reset();finish();})
@@ -93,7 +93,7 @@
   window.atrScroll(function(){
     var y=window.pageYOffset||document.documentElement.scrollTop;
     if(header){header.classList.toggle('scrolled',y>8);}
-    if(bar){var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(h>0?y/h*100:0)+'%';}
+    if(bar){var h=document.documentElement.scrollHeight-window.innerHeight;bar.style.transform='scaleX('+(h>0?Math.min(y/h,1):0)+')';}
   });
 
   /* reveal-on-scroll (skipped for people who prefer reduced motion) */

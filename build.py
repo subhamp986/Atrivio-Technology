@@ -3,7 +3,7 @@ Edit CONTACT below, run `python build.py`, and the pages are rebuilt."""
 CONTACT = {"phone": "+1 (307) 201-6777", "tel": "+13072016777",
            "email": "info@atriviotechnologies.com",
            "address": "30 N Gould St, Sheridan, Wyoming 82801, US",
-           "sheet_url": "https://script.google.com/macros/s/AKfycbxVXo1lamsdNEy3AbAAK7v9ZlP5yMs_imEjj2NT1c11K117faGbO2M08oTFm_w9y6Kh/exec"}
+           "sheet_url": "https://script.google.com/macros/s/AKfycbzRBATaeDf47_sTv43A9lKj7EocSfG3fR2Jt_43rnEMIGeGLNZL-HZsItjMWTsRcXld/exec"}
 SOCIAL = {"instagram": "https://www.instagram.com/atriviotechnologies/",
           "linkedin": "https://www.linkedin.com/company/atrivio-technologies/about/"}
 from urllib.parse import quote
@@ -73,13 +73,21 @@ def _social(cls="social"):
         if url:
             out += f'<a href="{html.escape(url)}" target="_blank" rel="noopener noreferrer" aria-label="Atrivio Technologies on {label}">{_SOC_ICON[key]}</a>'
     return f'<div class="{cls}">{out}</div>' if out else ""
-LOGO = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><img src="assets/img/logo-horizontal.svg" alt="Atrivio Technologies" width="214" height="50"></a>'
-LOGO_W = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><img src="assets/img/logo-horizontal-white.svg" alt="Atrivio Technologies" width="214" height="50"></a>'
+LOGO = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><img src="assets/img/logo-horizontal.svg" alt="Atrivio Technologies" width="214" height="50" decoding="async"></a>'
+LOGO_W = '<a class="logo" href="index.html" aria-label="Atrivio Technologies home"><img src="assets/img/logo-horizontal-white.svg" alt="Atrivio Technologies" width="214" height="50" loading="lazy" decoding="async"></a>'
+import os
 def ph(cls, file, alt, w=None, h=None, eager=False):
     size = f' width="{w}" height="{h}"' if w and h else ''
     load = 'eager' if eager else 'lazy'
     prio = ' fetchpriority="high"' if eager else ''
-    return f'<div class="ph {cls}" data-file="Add photo: {file}"><img src="assets/img/{file}" alt="{alt}"{size} loading="{load}" decoding="async"{prio} onload="this.classList.add(\'loaded\')" onerror="this.style.display=\'none\'"></div>'
+    # Use smaller copies (e.g. hero-600.jpg) on small screens, if they exist
+    stem, ext = os.path.splitext(file)
+    small = [s for s in (480, 600, 800) if w and s < w and os.path.exists(f"assets/img/{stem}-{s}{ext}")]
+    resp = ''
+    if small:
+        srcs = [f"assets/img/{stem}-{s}{ext} {s}w" for s in small] + [f"assets/img/{file} {w}w"]
+        resp = f' srcset="{", ".join(srcs)}" sizes="(max-width: 900px) 100vw, 50vw"'
+    return f'<div class="ph {cls}" data-file="Add photo: {file}"><img src="assets/img/{file}"{resp} alt="{alt}"{size} loading="{load}" decoding="async"{prio} onload="this.classList.add(\'loaded\')" onerror="this.style.display=\'none\'"></div>'
 
 NAV = [("index.html","Home"),("about.html","About"),("services.html","Services"),("portfolio.html","Portfolio"),("blog.html","Blog"),("faq.html","FAQ"),("contact.html","Contact")]
 SERVICES = [
@@ -105,7 +113,7 @@ def page(fname, title, desc, body, hero=None):
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Atrivio Technologies</title><meta name="description" content="{desc}"><meta name="theme-color" content="#0b2545">
-<link rel="preconnect" href="https://fonts.googleapis"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg"><link rel="stylesheet" href="assets/style.css"><script>document.documentElement.classList.add('js')</script></head><body>
 <div class="progress" aria-hidden="true"></div>
@@ -573,6 +581,199 @@ pages["contact.html"] = ("Contact Us","Tell us what you need and we will get bac
 <div class="success" id="success" hidden><svg viewBox="0 0 52 52" width="72" height="72" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="var(--teal)" stroke-width="3"/><path d="M15 27l8 8 14-16" fill="none" stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <h3>Thank you, we have your request</h3><p>A member of our team will contact you within one working day.</p><button type="button" class="btn" id="again">Send another request</button></div></div></div></section>''',"inner")
 
+# ---------- Job Seeker resume upload (contact page) ----------
+RESUME_CSS = r'''<style>
+.resume-wrap{overflow:hidden;max-height:0;opacity:0;transform:translateY(-6px);transition:max-height .32s cubic-bezier(.22,.61,.36,1),opacity .26s ease,transform .32s cubic-bezier(.22,.61,.36,1),margin-top .32s cubic-bezier(.22,.61,.36,1);margin-top:0}
+.resume-wrap.open{max-height:220px;opacity:1;transform:translateY(0);margin-top:4px}
+.resume-drop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1.5px dashed #b6c8dc;border-radius:10px;background:#f8fbff;cursor:pointer;transition:border-color .22s ease,background-color .22s ease,box-shadow .22s ease}
+.resume-drop:hover,.resume-drop.dragover{border-color:var(--teal);background:var(--mint);box-shadow:0 0 0 3px rgba(29,95,168,.12)}
+.resume-drop input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.resume-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.resume-title{font-weight:700;font-size:.93rem;color:var(--navy)}
+.resume-sub{font-size:.82rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume-btn{flex:none;padding:8px 14px;border-radius:7px;border:1.5px solid var(--teal);background:#fff;color:var(--teal-d);font-weight:700;font-size:.85rem;transition:background-color .2s ease,color .2s ease,transform .2s ease}
+.resume-drop:hover .resume-btn{background:var(--teal);color:#fff}
+.resume-clear{background:none;border:0;color:var(--mute);font:700 .82rem/1 inherit;cursor:pointer;padding:4px 6px;border-radius:6px;transition:color .2s ease,background-color .2s ease}
+.resume-clear:hover{color:#b3261e;background:#fff8f7}
+.resume-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+</style>'''
+RESUME_HTML = r'''<div class="resume-wrap" id="resume-wrap" aria-hidden="true">
+  <label for="resume">Upload Resume <span class="opt">(PDF or Word: .pdf, .doc, .docx, max 5 MB)</span></label>
+  <div class="resume-drop" id="resume-drop">
+    <div class="resume-meta">
+      <span class="resume-title" id="resume-label">Choose a resume file</span>
+      <span class="resume-sub" id="resume-hint">Supported formats: PDF, DOC, DOCX</span>
+    </div>
+    <span class="resume-btn">Browse</span>
+    <input id="resume" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" disabled>
+  </div>
+  <input type="hidden" name="resumeBase64" id="resume-b64">
+  <input type="hidden" name="resumeName" id="resume-name">
+  <input type="hidden" name="resumeMimeType" id="resume-mime">
+  <div class="resume-foot">
+    <small class="ferr" id="e-resume" role="alert"></small>
+    <button type="button" class="resume-clear" id="resume-clear" hidden>Remove file</button>
+  </div>
+</div>
+'''
+RESUME_JS = r'''<script>
+(function(){
+  var sel=document.getElementById('service');
+  var wrap=document.getElementById('resume-wrap');
+  var drop=document.getElementById('resume-drop');
+  var input=document.getElementById('resume');
+  var label=document.getElementById('resume-label');
+  var hint=document.getElementById('resume-hint');
+  var clearBtn=document.getElementById('resume-clear');
+  var err=document.getElementById('e-resume');
+  var form=document.getElementById('contact-form');
+  var b64=document.getElementById('resume-b64');
+  var rName=document.getElementById('resume-name');
+  var rMime=document.getElementById('resume-mime');
+  var allowed=['.pdf','.doc','.docx'];
+  var MAX_MB=5;
+  var reading=false,token=0;
+
+  function clearResume(){
+    token++;reading=false;
+    input.value='';
+    b64.value='';rName.value='';rMime.value='';
+    label.textContent='Choose a resume file';
+    hint.textContent='Supported formats: PDF, DOC, DOCX';
+    clearBtn.hidden=true;
+    err.textContent='';
+    input.removeAttribute('aria-invalid');
+  }
+
+  function syncJobSeeker(){
+    var isJobSeeker=sel && sel.value==='Job Seeker';
+    wrap.classList.toggle('open',isJobSeeker);
+    wrap.setAttribute('aria-hidden',isJobSeeker?'false':'true');
+    input.disabled=!isJobSeeker;
+    if(!isJobSeeker)clearResume();
+  }
+
+  function validateFile(file){
+    if(!file)return true;
+    var name=file.name.toLowerCase();
+    var ok=allowed.some(function(ext){return name.endsWith(ext);});
+    if(!ok){
+      err.textContent='Please upload a PDF or Word document (.pdf, .doc, .docx).';
+      input.setAttribute('aria-invalid','true');
+      return false;
+    }
+    if(file.size>MAX_MB*1024*1024){
+      err.textContent='Please choose a file smaller than '+MAX_MB+' MB.';
+      input.setAttribute('aria-invalid','true');
+      return false;
+    }
+    err.textContent='';
+    input.removeAttribute('aria-invalid');
+    return true;
+  }
+
+  /* reads the chosen file and stores it in hidden fields, so it is sent with the form */
+  function readFile(file){
+    var my=++token;reading=true;
+    b64.value='';rName.value='';rMime.value='';
+    var r=new FileReader();
+    r.onload=function(){
+      if(my!==token)return;
+      var s=String(r.result||''),i=s.indexOf(',');
+      b64.value=i>-1?s.slice(i+1):s;
+      rName.value=file.name;
+      rMime.value=file.type||'';
+      reading=false;
+      hint.textContent=(file.size/1024).toFixed(0)+' KB · Ready';
+    };
+    r.onerror=function(){
+      if(my!==token)return;
+      reading=false;
+      clearResume();
+      err.textContent='We could not read that file. Please try again.';
+    };
+    r.readAsDataURL(file);
+  }
+
+  function setFile(file){
+    if(!file){clearResume();return;}
+    if(!validateFile(file)){
+      token++;reading=false;
+      input.value='';b64.value='';rName.value='';rMime.value='';
+      label.textContent='Choose a resume file';
+      hint.textContent='Supported formats: PDF, DOC, DOCX';
+      clearBtn.hidden=true;
+      return;
+    }
+    label.textContent=file.name;
+    hint.textContent='Reading file...';
+    clearBtn.hidden=false;
+    readFile(file);
+  }
+
+  if(sel){
+    sel.addEventListener('change',syncJobSeeker);
+    syncJobSeeker();
+  }
+
+  if(drop && input){
+    drop.addEventListener('click',function(){
+      if(!input.disabled)input.click();
+    });
+    input.addEventListener('change',function(){
+      setFile(input.files && input.files[0]);
+    });
+    ['dragenter','dragover'].forEach(function(ev){
+      drop.addEventListener(ev,function(e){
+        if(input.disabled)return;
+        e.preventDefault();
+        drop.classList.add('dragover');
+      });
+    });
+    ['dragleave','drop'].forEach(function(ev){
+      drop.addEventListener(ev,function(e){
+        e.preventDefault();
+        drop.classList.remove('dragover');
+      });
+    });
+    drop.addEventListener('drop',function(e){
+      if(input.disabled)return;
+      var files=e.dataTransfer && e.dataTransfer.files;
+      if(files && files.length){
+        input.files=files;
+        setFile(files[0]);
+      }
+    });
+  }
+
+  if(clearBtn){
+    clearBtn.addEventListener('click',clearResume);
+  }
+
+  if(form){
+    /* "Send another request" resets the form: close the resume box again */
+    form.addEventListener('reset',function(){setTimeout(syncJobSeeker,0);});
+    form.addEventListener('submit',function(e){
+      if(sel && sel.value==='Job Seeker' && input.files && input.files[0]){
+        var f=input.files[0];
+        if(!validateFile(f)){
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          input.focus();
+          return;
+        }
+        if(reading || !b64.value){
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          err.textContent='Your resume is still loading. Please try again in a moment.';
+        }
+      }
+    },true);
+  }
+})();
+</script>
+'''
+
 for f,(t,d,body,*rest) in pages.items():
     hero=None
     if rest and rest[0]=="inner":
@@ -581,5 +782,10 @@ for f,(t,d,body,*rest) in pages.items():
         hero=inner(f,t,d,parent=("services.html","Services"))
     elif rest and not isinstance(rest[0],str): hero=rest[0]
     if f=="index.html": hero=rest[0]
-    open(f,"w",encoding="utf-8").write(page(f,t,d,body,hero))
+    out=page(f,t,d,body,hero)
+    if f=="contact.html":
+        out=out.replace("</head>",RESUME_CSS+"</head>",1)
+        out=out.replace('<div><label for="message">',RESUME_HTML+'<div><label for="message">',1)
+        out=out.replace('<script src="assets/main.js">',RESUME_JS+'<script src="assets/main.js">',1)
+    open(f,"w",encoding="utf-8").write(out)
 print("built",list(pages))

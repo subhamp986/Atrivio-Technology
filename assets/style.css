@@ -530,3 +530,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
 .page-hero::after {
   background: radial-gradient(circle, rgba(29, 95, 168, .5), transparent 65%) !important;
 }
+/* ===== SMOOTH + RESPONSIVE FIXES ===== */
+.progress{width:100%;transform:scaleX(0);transform-origin:left;transition:transform .1s linear}
+.ph img{transition:transform .7s ease,opacity .6s ease}
+/* photo wipe starts when the photo scrolls into view */
+.js .ph.curtain:not(.show){animation:none;clip-path:inset(0 100% 0 0)}
+/* stop wide content pushing the page sideways on small screens */
+.split>*,.hero2 .wrap>*,.grid>*,.pgrid>*,.psrow>*{min-width:0}
+@media(prefers-reduced-motion:reduce){.js .ph.curtain:not(.show){clip-path:none}}
